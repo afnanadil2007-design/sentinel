@@ -1,0 +1,6 @@
+{
+  "monitors": [
+    {"id":"public-api","name":"Public API","kind":"http","target":"https://api.your-service.example/health","intervalMs":60000},
+    {"id":"edge-tls","name":"Edge TLS","kind":"tls","target":"https://edge.your-service.example","intervalMs":3600000}
+  ]
+}

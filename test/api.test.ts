@@ -1,0 +1,48 @@
+import {test} from 'node:test';
+import {request} from 'node:http';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {application} from '../src/server.js';
+import {fixture} from './helpers.js';
+async function setup(t: {after: (fn:()=>Promise<void>)=>void}) {
+  const f=fixture(), app=application(f.store,fileURLToPath(new URL('../../',import.meta.url)));
+  await new Promise<void>(resolve=>app.server.listen(0,'127.0.0.1',resolve));
+  const origin=`http://127.0.0.1:${(app.server.address() as {port:number}).port}`;
+  t.after(async()=>{await new Promise<void>(resolve=>app.server.close(()=>resolve()));f.cleanup();});
+  const login=async(role:string)=>{
+    const response=await fetch(`${origin}/api/session`,{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({role})});
+    return response.headers.get('set-cookie')!.split(';')[0]!;
+  };
+  const post=(path:string,data:unknown,cookie='',extra:Record<string,string>={})=>fetch(origin+path,{method:'POST',headers:{origin,'content-type':'application/json',cookie,...extra},body:JSON.stringify(data)});
+  return {...f,...app,origin,login,post};
+}
+test('API requires authentication; demo cookie is HttpOnly, same-site and bounded',async t=>{
+  const f=await setup(t);assert.equal((await fetch(f.origin+'/api/workspace')).status,401);
+  const response=await f.post('/api/session',{role:'operator'});assert.match(response.headers.get('set-cookie')!,/HttpOnly; SameSite=Strict/);
+  const cookie=response.headers.get('set-cookie')!.split(';')[0]!;
+  assert.equal((await fetch(f.origin+'/api/workspace',{headers:{cookie}})).status,200);
+});
+test('viewer cannot propose or change controls; same-origin and JSON checks prevent CSRF',async t=>{
+  const f=await setup(t),cookie=await f.login('viewer');
+  assert.equal((await f.post('/api/proposals',{incidentId:f.incident.id},cookie)).status,403);
+  assert.equal((await f.post('/api/controls',{enabled:true},cookie)).status,403);
+  assert.equal((await f.post('/api/session',{role:'operator'},'',{origin:'https://attacker.example'})).status,403);
+  assert.equal((await f.post('/api/session',{role:'operator'},'',{'content-type':'text/plain'})).status,403);
+});
+test('full API review/approve/execute journey records one authorized state change',async t=>{
+  const f=await setup(t),cookie=await f.login('operator');
+  const approved=await f.post(`/api/proposals/${f.proposal.id}/approve`,{},cookie);assert.equal(approved.status,200);
+  const {token}=await approved.json() as {token:string};
+  const result=await f.post(`/api/proposals/${f.proposal.id}/execute`,{action:f.proposal.action,args:f.proposal.args,token},cookie);assert.equal(result.status,200);
+  const replay=await f.post(`/api/proposals/${f.proposal.id}/execute`,{action:f.proposal.action,args:f.proposal.args,token},cookie);assert.equal(replay.status,409);
+  assert.equal(f.store.incident(f.incident.id)?.state,'acknowledged');
+});
+test('API rejects malformed and oversized JSON; static traversal and rebinding hosts are denied',async t=>{
+  const f=await setup(t),cookie=await f.login('operator');
+  assert.equal((await fetch(f.origin+'/api/proposals',{method:'POST',headers:{cookie,origin:f.origin,'content-type':'application/json'},body:'{broken'})).status,400);
+  assert.equal((await f.post('/api/proposals',{incidentId:'x'.repeat(17000)},cookie)).status,413);
+  assert.equal((await fetch(f.origin+'/src/store.ts')).status,404);
+  const guarded=await new Promise<number|undefined>((resolve,reject)=>{const req=request(f.origin+'/',{headers:{host:'attacker.example'}},res=>{res.resume();resolve(res.statusCode);});req.on('error',reject);req.end();});
+  assert.equal(guarded,403);
+  const page=await fetch(f.origin+'/');assert.match(page.headers.get('content-security-policy')!,/frame-ancestors 'none'/);
+});
