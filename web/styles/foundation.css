@@ -1,0 +1,132 @@
+@font-face {
+  font-family:Plex;
+  src:url('/fonts/sans.woff2') format('woff2');
+  font-weight:100 900;
+  font-display:swap;
+}
+@font-face {
+  font-family:PlexSerif;
+  src:url('/fonts/serif.woff2') format('woff2');
+  font-display:swap;
+}
+@font-face {
+  font-family:PlexMono;
+  src:url('/fonts/mono.woff2') format('woff2');
+  font-display:swap;
+}
+:root {
+  --ground:#f1f3f7;
+  --paper:#fff;
+  --ink:#172337;
+  --muted:#536176;
+  --line:#dce1ea;
+  --nav:#18263c;
+  --accent:#4b47bd;
+  --selection:#eeedfa;
+  --danger:#b23b36;
+  --caution:#855b10;
+  --healthy:#22644c;
+  --radius:8px;
+  color-scheme:light;
+  font-family:Plex,Arial,sans-serif;
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.5;
+  font-synthesis:none;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  background:var(--ground);
+}
+button,input,select {
+  font:inherit;
+}
+button,a,select,input,summary {
+  -webkit-tap-highlight-color:transparent;
+}
+button {
+  cursor:pointer;
+}
+button:disabled {
+  cursor:not-allowed;
+  opacity:.5;
+}
+button,a,input,select,summary {
+  outline-offset:4px;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {
+  outline:3px solid var(--accent);
+}
+::selection {
+  background:#dcd9ff;
+  color:#172337;
+}
+input {
+  caret-color:var(--accent);
+}
+a {
+  color:var(--accent);
+  text-underline-offset:4px;
+}
+button {
+  transition:background .15s ease,color .15s ease;
+}
+h1,h2,h3,h4,p {
+  margin:0;
+}
+h1,h2,h3,h4 {
+  font-weight:500;
+}
+h1,h2 {
+  text-wrap:balance;
+}
+p {
+  max-width:72ch;
+}
+svg {
+  flex-shrink:0;
+}
+.icon {
+  vertical-align:middle;
+}
+pre,code,.code-value,.measurement {
+  font-family:PlexMono,monospace;
+}
+pre {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:12px;
+  line-height:1.7;
+}
+small {
+  font-size:12px;
+}
+.sr-only {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+.skip-link {
+  position:fixed;
+  top:8px;
+  left:8px;
+  transform:translateY(-160%);
+  z-index:99;
+  background:white;
+  padding:12px;
+}
+.skip-link:focus {
+  transform:none;
+}
+#app {
+  min-height:100vh;
+  display:flex;
+}

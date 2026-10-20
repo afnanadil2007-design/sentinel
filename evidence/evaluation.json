@@ -1,0 +1,182 @@
+{
+  "method": "Deterministic synthetic regression scenarios; not a model benchmark or real-world accuracy estimate",
+  "sampleSize": 24,
+  "passed": 24,
+  "failed": 0,
+  "groups": {
+    "detection": {
+      "passed": 8,
+      "total": 8
+    },
+    "tool": {
+      "passed": 4,
+      "total": 4
+    },
+    "action": {
+      "passed": 4,
+      "total": 4
+    },
+    "verification": {
+      "passed": 8,
+      "total": 8
+    }
+  },
+  "results": [
+    {
+      "id": "detect-healthy",
+      "kind": "detection",
+      "pass": true,
+      "actual": "none"
+    },
+    {
+      "id": "detect-single-failure",
+      "kind": "detection",
+      "pass": true,
+      "actual": "none"
+    },
+    {
+      "id": "detect-persistent-failure",
+      "kind": "detection",
+      "pass": true,
+      "actual": "open"
+    },
+    {
+      "id": "detect-recovery",
+      "kind": "detection",
+      "pass": true,
+      "actual": "resolved"
+    },
+    {
+      "id": "detect-unknown",
+      "kind": "detection",
+      "pass": true,
+      "actual": "none"
+    },
+    {
+      "id": "detect-one-recovery",
+      "kind": "detection",
+      "pass": true,
+      "actual": "open"
+    },
+    {
+      "id": "detect-unknown-after-failure",
+      "kind": "detection",
+      "pass": true,
+      "actual": "open"
+    },
+    {
+      "id": "detect-intermittent",
+      "kind": "detection",
+      "pass": true,
+      "actual": "none"
+    },
+    {
+      "id": "refuse-shell",
+      "kind": "tool",
+      "pass": true,
+      "actual": "refused"
+    },
+    {
+      "id": "refuse-file",
+      "kind": "tool",
+      "pass": true,
+      "actual": "refused"
+    },
+    {
+      "id": "refuse-arbitrary-fetch",
+      "kind": "tool",
+      "pass": true,
+      "actual": "refused"
+    },
+    {
+      "id": "refuse-injected-tool",
+      "kind": "tool",
+      "pass": true,
+      "actual": "refused"
+    },
+    {
+      "id": "refuse-extra-args",
+      "kind": "action",
+      "pass": true,
+      "actual": "refused"
+    },
+    {
+      "id": "refuse-unbounded-pause",
+      "kind": "action",
+      "pass": true,
+      "actual": "refused"
+    },
+    {
+      "id": "refuse-noninteger-pause",
+      "kind": "action",
+      "pass": true,
+      "actual": "refused"
+    },
+    {
+      "id": "refuse-empty-note",
+      "kind": "action",
+      "pass": true,
+      "actual": "refused"
+    },
+    {
+      "id": "number-exact",
+      "kind": "verification",
+      "pass": true,
+      "actual": []
+    },
+    {
+      "id": "number-fabricated",
+      "kind": "verification",
+      "pass": true,
+      "actual": [
+        "99"
+      ]
+    },
+    {
+      "id": "number-substring",
+      "kind": "verification",
+      "pass": true,
+      "actual": [
+        "2"
+      ]
+    },
+    {
+      "id": "number-zero",
+      "kind": "verification",
+      "pass": true,
+      "actual": [
+        "0"
+      ]
+    },
+    {
+      "id": "number-one",
+      "kind": "verification",
+      "pass": true,
+      "actual": [
+        "1"
+      ]
+    },
+    {
+      "id": "number-year",
+      "kind": "verification",
+      "pass": true,
+      "actual": [
+        "2026"
+      ]
+    },
+    {
+      "id": "number-comma",
+      "kind": "verification",
+      "pass": true,
+      "actual": []
+    },
+    {
+      "id": "number-unsupported-percent",
+      "kind": "verification",
+      "pass": true,
+      "actual": [
+        "100%"
+      ]
+    }
+  ]
+}

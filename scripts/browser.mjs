@@ -1,0 +1,86 @@
+import { chromium } from 'playwright-core';
+import { existsSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir, homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+import assert from 'node:assert/strict';
+const cache=join(homedir(),'.cache/ms-playwright');
+const candidates=[process.env.SENTINEL_BROWSER,chromium.executablePath(),...existsSync(cache)?readdirSync(cache).filter(n=>n.startsWith('chromium-')).map(n=>join(cache,n,'chrome-linux64/chrome')):[], '/usr/bin/chromium'];
+const executablePath=candidates.find(path=>path&&existsSync(path));
+if(!executablePath)throw new Error('No installed Chromium found. Set SENTINEL_BROWSER or run node node_modules/playwright-core/cli.js install chromium.');
+const reserve=createServer();await new Promise(resolve=>reserve.listen(0,'127.0.0.1',resolve));const port=reserve.address().port;await new Promise(resolve=>reserve.close(resolve));
+const temporary=mkdtempSync(join(tmpdir(),'sentinel-browser-'));
+const server=spawn(process.execPath,['build/src/main.js'],{cwd:process.cwd(),env:{...process.env,SENTINEL_DB:join(temporary,'browser.db'),SENTINEL_PORT:String(port),SENTINEL_CONFIG:''},stdio:['ignore','pipe','pipe']});
+const base=`http://127.0.0.1:${port}`;let output='';server.stdout.on('data',chunk=>output+=chunk);server.stderr.on('data',chunk=>output+=chunk);
+const checks=[],sizes=[],issues=[];let expectedFailure=false;
+const check=(name,condition)=>{assert.ok(condition,name);checks.push(name);};
+const browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
+try{
+  for(let i=0;i<100;i++){try{if((await fetch(base+'/api/health')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));if(i===99)throw new Error(output);}
+  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});const page=await context.newPage();
+  page.on('pageerror',error=>issues.push(error.message));page.on('console',msg=>{if(msg.type()==='error'&&!expectedFailure)issues.push(msg.text());});
+  await page.goto(base);await page.getByRole('button',{name:'Open operator workspace'}).click();await page.getByRole('button',{name:'Review response'}).waitFor();
+  check('Sample provenance and deterministic engine are visible',await page.getByText('Synthetic sample.',{exact:true}).isVisible()&&await page.getByText('Deterministic',{exact:true}).isVisible());
+  for(const width of [1440,1024,768,390,320]){
+    await page.setViewportSize({width,height:1000});
+    const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+    check(`No document overflow at ${width}px`,overflow.document<=width);
+    check(`Named navigation at ${width}px`,await page.getByRole('button',{name:'Audit log',exact:true}).isVisible());
+    check(`Session control remains available at ${width}px`,await page.getByRole('button',{name:'End local session'}).isVisible());
+    sizes.push({width,...overflow});
+    if([1440,1024,768,390].includes(width))await page.screenshot({path:`evidence/workspace-${width}.png`,fullPage:true});
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.getByRole('tab',{name:'Source evidence'}).focus();await page.keyboard.press('ArrowRight');
+  check('Arrow keys select and focus evidence tabs',await page.getByRole('tab',{name:'Timeline'}).getAttribute('aria-selected')==='true');
+  await page.keyboard.press('ArrowRight');check('Audit tab reachable by keyboard',await page.getByRole('tab',{name:'Audit history'}).getAttribute('aria-selected')==='true');
+  await page.getByRole('tab',{name:'Source evidence'}).click();
+  expectedFailure=true;
+  await page.route('**/api/workspace?mode=*',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Local API temporarily unavailable. Refresh to try again.'})}));
+  await page.getByRole('button',{name:'Refresh workspace'}).click();await page.locator('#notice').filter({hasText:'temporarily unavailable'}).waitFor();
+  check('Degraded refresh preserves evidence and gives a recovery message',await page.locator('.incident-sheet h2').isVisible());
+  await page.screenshot({path:'evidence/degraded-refresh.png',fullPage:false});
+  await page.unroute('**/api/workspace?mode=*');expectedFailure=false;
+  await page.getByRole('button',{name:'Review response'}).click();
+  check('Approval modal focuses Cancel',await page.locator('#cancel-approval').evaluate(el=>el===document.activeElement));
+  check('Exact approved argument payload is displayed',await page.locator('#approval-content').innerText().then(text=>text.includes('incident.acknowledge')&&text.includes('incidentId')));
+  await page.screenshot({path:'evidence/approval-review.png',fullPage:false});
+  await page.keyboard.press('Shift+Tab');check('Modal contains keyboard focus',await page.locator('#approval').evaluate(el=>el.contains(document.activeElement)));
+  await page.keyboard.press('Escape');check('Escape cancels without execution and restores focus',await page.getByRole('button',{name:'Review response'}).evaluate(el=>el===document.activeElement));
+  await page.getByRole('button',{name:'Review response'}).click();
+  await page.evaluate(async()=>fetch('/api/controls',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:true})}));
+  expectedFailure=true;await page.getByRole('button',{name:'Approve and execute'}).click();await page.locator('#approval-error').filter({hasText:'Execution is stopped'}).waitFor();
+  check('Kill switch denies an approval already under review',await page.locator('#approval-error').innerText().then(text=>text.includes('stopped')));
+  await page.screenshot({path:'evidence/approval-denied.png'});await page.getByRole('button',{name:'Cancel',exact:true}).click();expectedFailure=false;
+  await page.getByRole('button',{name:'Restore execution',exact:true}).click();await page.getByRole('button',{name:'Review response'}).click();await page.getByRole('button',{name:'Approve and execute'}).click();
+  await page.getByText('Response executed once',{exact:true}).waitFor();check('Approved response changes the incident to investigating',await page.locator('.incident-subline').innerText().then(text=>text.includes('Investigating')));
+  await page.getByRole('tab',{name:'Audit history'}).click();check('Executed action is in durable audit history',await page.locator('#detail-panel').innerText().then(text=>text.includes('Action Executed')||text.includes('action executed')));
+  await page.screenshot({path:'evidence/executed-audit.png',fullPage:true});
+  await page.getByRole('searchbox',{name:'Find an incident'}).fill('does-not-exist');check('Empty search state provides recovery copy',await page.getByText('No matches',{exact:true}).isVisible());await page.getByRole('searchbox').fill('');
+  await page.getByRole('button',{name:/Edge certificate: certificate needs attention/}).click();await page.getByRole('button',{name:'Assemble response'}).waitFor();
+  check('TLS expiry and uncertainty are inspectable',await page.locator('.fact-grid').innerText().then(text=>text.includes('6 days')));
+  await page.getByRole('button',{name:'Assemble response'}).click();await page.getByRole('button',{name:'Reject suggestion'}).click();await page.getByText('Rejected',{exact:true}).waitFor();check('Rejected response remains visible without executing',await page.getByText('Rejected',{exact:true}).isVisible());
+  await page.getByRole('combobox',{name:'Data source'}).selectOption('configured');await page.getByRole('button',{name:'Monitors',exact:true}).click();await page.getByText('No configured monitors',{exact:true}).waitFor();
+  check('Configured checks have an honest empty state',await page.getByText('No configured monitors',{exact:true}).isVisible());await page.screenshot({path:'evidence/configured-empty.png',fullPage:true});
+  await page.getByRole('combobox',{name:'Data source'}).selectOption('sample');await page.getByRole('button',{name:'Incidents',exact:true}).click();await page.getByRole('tab',{name:'Source evidence'}).waitFor();
+  await page.clock.setFixedTime(new Date(Date.now()+11*60_000));await page.getByRole('button',{name:'Refresh workspace'}).click();await page.getByText('Stale observation',{exact:true}).waitFor();check('Stale observations are clearly labeled',await page.getByText('Stale observation',{exact:true}).isVisible());
+  await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>document.documentElement.style.zoom='2');
+  check('200% CSS zoom reflows without document overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'evidence/zoom-200.png',fullPage:true});await page.evaluate(()=>document.documentElement.style.zoom='1');
+  const contrast=await page.evaluate(()=>{
+    const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
+    const luminance=c=>c.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+    const background=el=>{const c=rgb(getComputedStyle(el).backgroundColor);if(c[3]===1)return c;const parent=el.parentElement?background(el.parentElement):[255,255,255];const alpha=c[3]??1;return c.slice(0,3).map((n,i)=>n*alpha+parent[i]*(1-alpha));};
+    return [...document.querySelectorAll('body *')].filter(el=>el.getClientRects().length&&el.textContent.trim()&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&!el.closest('[aria-hidden=true],button:disabled')).map(el=>{const s=getComputedStyle(el),fg=luminance(rgb(s.color)),bg=luminance(background(el));return {text:el.textContent.trim().slice(0,45),ratio:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05),size:parseFloat(s.fontSize)};}).filter(r=>r.ratio<(r.size>=24?3:4.5));
+  });
+  check('Visible text meets computed contrast thresholds',contrast.length===0); 
+  await page.getByRole('button',{name:'End local session'}).click();await page.getByRole('button',{name:'Explore read-only'}).click();await page.locator('.incident-sheet h2').waitFor();
+  check('Read-only session disables execution controls',await page.getByRole('button',{name:'Stop execution',exact:true}).isDisabled());
+  await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Audit log',exact:true}).click();await page.getByText('Decision & execution history',{exact:true}).waitFor();check('Audit view is reachable through named mobile navigation',true);
+  const motion=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches && getComputedStyle(document.querySelector('button')).transitionDuration==='0s');check('Reduced-motion preference is honored',motion);
+  check('No unexpected browser errors',issues.length===0);
+  mkdirSync('evidence',{recursive:true});writeFileSync('evidence/browser.json',JSON.stringify({checks:checks.length,passed:checks.length,viewportChecks:sizes,contrastViolations:contrast,unexpectedErrors:issues,zoomMethod:'200% CSS zoom, plus responsive CSS viewports; physical browser UI zoom not automated',browser:await browser.version(),engine:'Chromium',touch:'Emulated viewport; no physical device claim',testData:'Fresh synthetic SQLite database; no external endpoints or models'},null,2)+'\n');
+  console.log(JSON.stringify({passed:checks.length,sizes,unexpectedErrors:issues}));
+}finally{
+  await browser.close();server.kill('SIGTERM');await new Promise(resolve=>{if(server.exitCode!==null)return resolve();server.once('exit',resolve);setTimeout(()=>{server.kill('SIGKILL');resolve();},15000).unref();});rmSync(temporary,{recursive:true,force:true});
+}

@@ -1,0 +1,38 @@
+{
+  "checks": 37,
+  "passed": 37,
+  "viewportChecks": [
+    {
+      "width": 1440,
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1024,
+      "viewport": 1024,
+      "document": 1024
+    },
+    {
+      "width": 768,
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "width": 390,
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 320,
+      "viewport": 320,
+      "document": 320
+    }
+  ],
+  "contrastViolations": [],
+  "unexpectedErrors": [],
+  "zoomMethod": "200% CSS zoom, plus responsive CSS viewports; physical browser UI zoom not automated",
+  "browser": "151.0.7922.34",
+  "engine": "Chromium",
+  "touch": "Emulated viewport; no physical device claim",
+  "testData": "Fresh synthetic SQLite database; no external endpoints or models"
+}

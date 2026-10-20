@@ -1,0 +1,11 @@
+
+> sentinel-operations@0.1.0 evaluate
+> npm run build && node build/scripts/evaluate.js
+
+
+> sentinel-operations@0.1.0 build
+> tsc -p tsconfig.json
+
+{"sampleSize":24,"passed":24,"failed":0,"groups":{"detection":{"passed":8,"total":8},"tool":{"passed":4,"total":4},"action":{"passed":4,"total":4},"verification":{"passed":8,"total":8}}}
+(node:864852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

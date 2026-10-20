@@ -1,0 +1,231 @@
+
+> sentinel-operations@0.1.0 test
+> npm run build && node --test build/test/*.test.js
+
+
+> sentinel-operations@0.1.0 build
+> tsc -p tsconfig.json
+
+TAP version 13
+# (node:849160) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: API requires authentication; demo cookie is HttpOnly, same-site and bounded
+ok 1 - API requires authentication; demo cookie is HttpOnly, same-site and bounded
+  ---
+  duration_ms: 1121.490318
+  type: 'test'
+  ...
+# Subtest: viewer cannot propose or change controls; same-origin and JSON checks prevent CSRF
+ok 2 - viewer cannot propose or change controls; same-origin and JSON checks prevent CSRF
+  ---
+  duration_ms: 1130.756165
+  type: 'test'
+  ...
+# Subtest: full API review/approve/execute journey records one authorized state change
+ok 3 - full API review/approve/execute journey records one authorized state change
+  ---
+  duration_ms: 676.200192
+  type: 'test'
+  ...
+# Subtest: API rejects malformed and oversized JSON; static traversal and rebinding hosts are denied
+not ok 4 - API rejects malformed and oversized JSON; static traversal and rebinding hosts are denied
+  ---
+  duration_ms: 772.568066
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/api.test.js:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    200 !== 403
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 403
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/api.test.js:49:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# (node:849161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: two failures open one incident; two successes resolve it
+ok 5 - two failures open one incident; two successes resolve it
+  ---
+  duration_ms: 8.545176
+  type: 'test'
+  ...
+# Subtest: unknown never becomes healthy or resolves an existing incident
+ok 6 - unknown never becomes healthy or resolves an existing incident
+  ---
+  duration_ms: 908.510334
+  type: 'test'
+  ...
+# Subtest: sample monitors cannot starve configured durable checks
+not ok 7 - sample monitors cannot starve configured durable checks
+  ---
+  duration_ms: 1064.305764
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/monitoring.test.js:32:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/monitoring.test.js:36:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: durable claims prevent overlapping workers; expired leases recover
+ok 8 - durable claims prevent overlapping workers; expired leases recover
+  ---
+  duration_ms: 10.597865
+  type: 'test'
+  ...
+# Subtest: scheduler continues observing while execution is stopped
+ok 9 - scheduler continues observing while execution is stopped
+  ---
+  duration_ms: 11.733736
+  type: 'test'
+  ...
+# Subtest: agent registry rejects invented tools and invalid read arguments; injection remains data
+ok 10 - agent registry rejects invented tools and invalid read arguments; injection remains data
+  ---
+  duration_ms: 597.46047
+  type: 'test'
+  ...
+# Subtest: SSRF blocks mapped IPv6, metadata, private/multicast/documentation targets
+ok 11 - SSRF blocks mapped IPv6, metadata, private/multicast/documentation targets
+  ---
+  duration_ms: 17.637943
+  type: 'test'
+  ...
+# Subtest: mixed DNS answers fail closed and credential-bearing URLs are refused
+ok 12 - mixed DNS answers fail closed and credential-bearing URLs are refused
+  ---
+  duration_ms: 2.592971
+  type: 'test'
+  ...
+# Subtest: HTTP transport pins a supplied checked address, returns failure status and never follows redirects
+ok 13 - HTTP transport pins a supplied checked address, returns failure status and never follows redirects
+  ---
+  duration_ms: 59.593317
+  type: 'test'
+  ...
+# Subtest: HTTP transport has a bounded timeout
+ok 14 - HTTP transport has a bounded timeout
+  ---
+  duration_ms: 59.885486
+  type: 'test'
+  ...
+# Subtest: blocked target observations are unknown, never healthy
+ok 15 - blocked target observations are unknown, never healthy
+  ---
+  duration_ms: 0.817377
+  type: 'test'
+  ...
+# (node:849167) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: approval binds the exact action and arguments and executes once
+ok 16 - approval binds the exact action and arguments and executes once
+  ---
+  duration_ms: 1057.076634
+  type: 'test'
+  ...
+# Subtest: kill switch outranks a valid token without consuming it
+ok 17 - kill switch outranks a valid token without consuming it
+  ---
+  duration_ms: 1124.752121
+  type: 'test'
+  ...
+# Subtest: read-only principal cannot approve, execute, reject or release the kill switch
+ok 18 - read-only principal cannot approve, execute, reject or release the kill switch
+  ---
+  duration_ms: 571.484268
+  type: 'test'
+  ...
+# Subtest: expiry, tampered signatures and different sessions are refused
+ok 19 - expiry, tampered signatures and different sessions are refused
+  ---
+  duration_ms: 635.009782
+  type: 'test'
+  ...
+# Subtest: resolved incidents, stale proposals and rejected responses cannot execute
+ok 20 - resolved incidents, stale proposals and rejected responses cannot execute
+  ---
+  duration_ms: 509.409852
+  type: 'test'
+  ...
+# Subtest: registry rejects unknown action, extra keys, prototype keys and unbounded pause
+ok 21 - registry rejects unknown action, extra keys, prototype keys and unbounded pause
+  ---
+  duration_ms: 1.101985
+  type: 'test'
+  ...
+# Subtest: four competing processes consume an approval exactly once
+ok 22 - four competing processes consume an approval exactly once
+  ---
+  duration_ms: 556.131078
+  type: 'test'
+  ...
+# Subtest: token and approval binding survive an application restart
+ok 23 - token and approval binding survive an application restart
+  ---
+  duration_ms: 328.031046
+  type: 'test'
+  ...
+# Subtest: audit rows cannot be overwritten or deleted
+ok 24 - audit rows cannot be overwritten or deleted
+  ---
+  duration_ms: 448.290493
+  type: 'test'
+  ...
+# (node:849188) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: backup/restore preserves incidents and rejects overwrite or checksum corruption
+ok 25 - backup/restore preserves incidents and rejects overwrite or checksum corruption
+  ---
+  duration_ms: 721.050012
+  type: 'test'
+  ...
+# Subtest: exact numeric tokens reject substring and formerly exempt zero/one/year claims
+ok 26 - exact numeric tokens reject substring and formerly exempt zero/one/year claims
+  ---
+  duration_ms: 9.007221
+  type: 'test'
+  ...
+# Subtest: false incident negation is detected independently of number claims
+ok 27 - false incident negation is detected independently of number claims
+  ---
+  duration_ms: 1.408787
+  type: 'test'
+  ...
+# Subtest: generic banned-pattern and shingle checks are pure and deterministic
+ok 28 - generic banned-pattern and shingle checks are pure and deterministic
+  ---
+  duration_ms: 4.438311
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 26
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5457.807585
