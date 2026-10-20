@@ -17,7 +17,7 @@ Assessment B's initial CLI scan returned one `dark-glow` warning at `web/index.h
 - Expected first-session handling uses a public session-status endpoint instead of generating a visible initial 401 browser error.
 - Component CSS split into readable, ordered files under `web/styles/`, each under 400 lines. The cascade is explicit in `web/styles.css`.
 
-Backend evidence in the same phase fixed configured-check starvation by filtering sample/disabled monitors before LIMIT, verified Host checks using a raw HTTP client, bounded DNS wait, and disabled removed configuration targets. Failed-action rollback and synthetic TLS coverage were added before final verification.
+Backend evidence in the same phase fixed configured-check starvation by filtering sample/disabled monitors before LIMIT, verified Host checks using a raw HTTP client, bounded DNS wait, and disabled removed configuration targets. Final boundary regression assertions cover public 192.0.66.x addresses and non-ASCII invalid signatures. Failed-action rollback and synthetic TLS coverage were added before final verification.
 
 ## Final evidence
 

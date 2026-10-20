@@ -48,7 +48,13 @@ No voice, video, slide, image-generation, payment, Lovable or production-infrast
 
 ## Clean checkout
 
-A separate local clone and offline lockfile install are recorded after the final implementation commits below. This section is completed from actual command outcomes, not from an assumed install/build result.
+A separate local clone of implementation revision `a5b0249c435d5d00c778cabb0fb7212b0ddb50ac` completed an independent **offline** lockfile install (`npm ci --offline --ignore-scripts --no-audit --no-fund`), then passed **34 backend tests**, **24 evaluation scenarios** and **37 browser assertions**. No node_modules symlink or adjacent source checkout was used. All four commands returned exit code 0. The temporary clone and its dependency tree were removed after verification.
+
+Machine record: [`evidence/clean-checkout.json`](../evidence/clean-checkout.json). Command output: `clean-offline-install.txt`, `clean-tests.txt`, `clean-evaluate.txt`, `clean-browser.txt` in `evidence/`. This ledger-only closing commit does not change the tested implementation.
+
+Final code review also added regression assertions for legitimate public `192.0.66.x` targets and malformed non-ASCII approval signatures, retaining the 34-test count. The final clean clone includes those assertions. The local source file-size check covered 41 source/test/UI files; all were below 400 lines. Local documentation links resolved. Around 368 MB remained after the clean-checkout run; no unrelated user cache or data was removed.
+
+The original repositories retain their initial Git statuses. Sentinel has fresh local history and no configured remote. The review server runs only on loopback at port 4317. Its first development sample snapshot was preserved under ignored `data/`; a new synthetic snapshot was seeded for review. No production dataset was reset.
 
 ## Limits of verification
 

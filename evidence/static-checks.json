@@ -1,0 +1,171 @@
+{
+  "filesChecked": 41,
+  "maximumLines": 306,
+  "allBelow400": true,
+  "files": [
+    {
+      "path": "src/network.ts",
+      "lines": 93
+    },
+    {
+      "path": "src/lifecycle.ts",
+      "lines": 30
+    },
+    {
+      "path": "src/types.ts",
+      "lines": 40
+    },
+    {
+      "path": "src/seed.ts",
+      "lines": 28
+    },
+    {
+      "path": "src/server.ts",
+      "lines": 120
+    },
+    {
+      "path": "src/agent.ts",
+      "lines": 48
+    },
+    {
+      "path": "src/store.ts",
+      "lines": 66
+    },
+    {
+      "path": "src/schema.ts",
+      "lines": 36
+    },
+    {
+      "path": "src/config.ts",
+      "lines": 45
+    },
+    {
+      "path": "src/verification.ts",
+      "lines": 23
+    },
+    {
+      "path": "src/scheduler.ts",
+      "lines": 26
+    },
+    {
+      "path": "src/policy.ts",
+      "lines": 102
+    },
+    {
+      "path": "src/migrations.ts",
+      "lines": 25
+    },
+    {
+      "path": "src/main.ts",
+      "lines": 25
+    },
+    {
+      "path": "web/dom.ts",
+      "lines": 21
+    },
+    {
+      "path": "web/views.ts",
+      "lines": 53
+    },
+    {
+      "path": "web/app.ts",
+      "lines": 124
+    },
+    {
+      "path": "web/index.html",
+      "lines": 5
+    },
+    {
+      "path": "web/styles.css",
+      "lines": 11
+    },
+    {
+      "path": "web/styles/records.css",
+      "lines": 181
+    },
+    {
+      "path": "web/styles/navigation.css",
+      "lines": 306
+    },
+    {
+      "path": "web/styles/accessibility.css",
+      "lines": 227
+    },
+    {
+      "path": "web/styles/response.css",
+      "lines": 161
+    },
+    {
+      "path": "web/styles/queue.css",
+      "lines": 169
+    },
+    {
+      "path": "web/styles/foundation.css",
+      "lines": 132
+    },
+    {
+      "path": "web/styles/responsive-wide.css",
+      "lines": 151
+    },
+    {
+      "path": "web/styles/feedback.css",
+      "lines": 182
+    },
+    {
+      "path": "web/styles/incident.css",
+      "lines": 284
+    },
+    {
+      "path": "web/styles/responsive-small.css",
+      "lines": 299
+    },
+    {
+      "path": "scripts/backup.ts",
+      "lines": 23
+    },
+    {
+      "path": "scripts/browser.mjs",
+      "lines": 86
+    },
+    {
+      "path": "scripts/restore.ts",
+      "lines": 20
+    },
+    {
+      "path": "scripts/evaluate.ts",
+      "lines": 29
+    },
+    {
+      "path": "test/api.test.ts",
+      "lines": 48
+    },
+    {
+      "path": "test/verification.test.ts",
+      "lines": 15
+    },
+    {
+      "path": "test/helpers.ts",
+      "lines": 15
+    },
+    {
+      "path": "test/monitoring.test.ts",
+      "lines": 75
+    },
+    {
+      "path": "test/tls.test.ts",
+      "lines": 22
+    },
+    {
+      "path": "test/race-worker.ts",
+      "lines": 12
+    },
+    {
+      "path": "test/policy.test.ts",
+      "lines": 94
+    },
+    {
+      "path": "test/recovery.test.ts",
+      "lines": 15
+    }
+  ]
+}
