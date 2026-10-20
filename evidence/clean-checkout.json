@@ -1,0 +1,28 @@
+{
+  "revision": "72c538025686aa40db7580a8f882a5b7c1157895",
+  "method": "Separate local Git clone, independent offline npm ci from lockfile; no shared node_modules symlink",
+  "sourceRepositoriesRequired": false,
+  "availableBeforeBytes": 350408704,
+  "results": [
+    {
+      "check": "offline-install",
+      "exitCode": 0,
+      "seconds": 1.88
+    },
+    {
+      "check": "tests",
+      "exitCode": 0,
+      "seconds": 10.52
+    },
+    {
+      "check": "evaluate",
+      "exitCode": 0,
+      "seconds": 4.54
+    },
+    {
+      "check": "browser",
+      "exitCode": 0,
+      "seconds": 9.06
+    }
+  ]
+}

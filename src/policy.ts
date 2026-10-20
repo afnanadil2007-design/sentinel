@@ -3,7 +3,10 @@ import { Store } from './store.js';
 import { Fault, id, type Principal, type Proposal } from './types.js';
 import { canonical, validateAction } from './schema.js';
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
-const equal = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const equal = (a: string, b: string) => {
+  const left = Buffer.from(a), right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+};
 export function requireOperator(principal: Principal): void {
   if (principal.role !== 'operator') throw new Fault(403, 'Read-only sessions cannot approve or execute actions.');
 }

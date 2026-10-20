@@ -35,6 +35,8 @@ test('expiry, tampered signatures and different sessions are refused', t => {
   const now = Date.now(); let clock = now; const f = fixture(now); t.after(f.cleanup);
   const p = new Policy(f.store,()=>clock), { token } = p.approve(f.proposal.id,operator,1000);
   assert.throws(()=>p.execute(f.proposal.id,f.proposal.action,f.proposal.args,token.slice(0,-1)+'z',operator),/signature/);
+  const unicodeToken=token.split('.').slice(0,3).join('.')+'.'+'Ω'.repeat(64);
+  assert.throws(()=>p.execute(f.proposal.id,f.proposal.action,f.proposal.args,unicodeToken,operator),/signature/);
   assert.throws(()=>p.execute(f.proposal.id,f.proposal.action,f.proposal.args,token,{id:'other',role:'operator'}),/another session/);
   clock += 1001;
   assert.throws(()=>p.execute(f.proposal.id,f.proposal.action,f.proposal.args,token,operator),/expired/);

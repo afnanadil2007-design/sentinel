@@ -1,0 +1,230 @@
+
+> sentinel-operations@0.1.0 test
+> npm run build && node --test build/test/*.test.js
+
+
+> sentinel-operations@0.1.0 build
+> tsc -p tsconfig.json
+
+TAP version 13
+# (node:868152) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: API requires authentication; demo cookie is HttpOnly, same-site and bounded
+ok 1 - API requires authentication; demo cookie is HttpOnly, same-site and bounded
+  ---
+  duration_ms: 802.080374
+  type: 'test'
+  ...
+# Subtest: viewer cannot propose or change controls; same-origin and JSON checks prevent CSRF
+ok 2 - viewer cannot propose or change controls; same-origin and JSON checks prevent CSRF
+  ---
+  duration_ms: 803.535087
+  type: 'test'
+  ...
+# Subtest: full API review/approve/execute journey records one authorized state change
+ok 3 - full API review/approve/execute journey records one authorized state change
+  ---
+  duration_ms: 1105.006902
+  type: 'test'
+  ...
+# Subtest: API rejects malformed and oversized JSON; static traversal and rebinding hosts are denied
+ok 4 - API rejects malformed and oversized JSON; static traversal and rebinding hosts are denied
+  ---
+  duration_ms: 867.079544
+  type: 'test'
+  ...
+# (node:868153) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: two failures open one incident; two successes resolve it
+ok 5 - two failures open one incident; two successes resolve it
+  ---
+  duration_ms: 22.831026
+  type: 'test'
+  ...
+# Subtest: unknown never becomes healthy or resolves an existing incident
+ok 6 - unknown never becomes healthy or resolves an existing incident
+  ---
+  duration_ms: 574.330682
+  type: 'test'
+  ...
+# Subtest: sample monitors cannot starve configured durable checks
+ok 7 - sample monitors cannot starve configured durable checks
+  ---
+  duration_ms: 668.525112
+  type: 'test'
+  ...
+# Subtest: durable claims prevent overlapping workers; expired leases recover
+ok 8 - durable claims prevent overlapping workers; expired leases recover
+  ---
+  duration_ms: 6.581408
+  type: 'test'
+  ...
+# Subtest: scheduler continues observing while execution is stopped
+ok 9 - scheduler continues observing while execution is stopped
+  ---
+  duration_ms: 11.822882
+  type: 'test'
+  ...
+# Subtest: agent registry rejects invented tools and invalid read arguments; injection remains data
+ok 10 - agent registry rejects invented tools and invalid read arguments; injection remains data
+  ---
+  duration_ms: 946.894383
+  type: 'test'
+  ...
+# Subtest: SSRF blocks mapped IPv6, metadata, private/multicast/documentation targets
+ok 11 - SSRF blocks mapped IPv6, metadata, private/multicast/documentation targets
+  ---
+  duration_ms: 31.365112
+  type: 'test'
+  ...
+# Subtest: mixed DNS answers fail closed and credential-bearing URLs are refused
+ok 12 - mixed DNS answers fail closed and credential-bearing URLs are refused
+  ---
+  duration_ms: 1.371456
+  type: 'test'
+  ...
+# Subtest: HTTP transport pins a supplied checked address, returns failure status and never follows redirects
+ok 13 - HTTP transport pins a supplied checked address, returns failure status and never follows redirects
+  ---
+  duration_ms: 33.097666
+  type: 'test'
+  ...
+# Subtest: HTTP transport has a bounded timeout
+ok 14 - HTTP transport has a bounded timeout
+  ---
+  duration_ms: 53.494953
+  type: 'test'
+  ...
+# Subtest: blocked target observations are unknown, never healthy
+ok 15 - blocked target observations are unknown, never healthy
+  ---
+  duration_ms: 1.32746
+  type: 'test'
+  ...
+# Subtest: removing a target from configuration disables its durable schedule
+ok 16 - removing a target from configuration disables its durable schedule
+  ---
+  duration_ms: 2.13941
+  type: 'test'
+  ...
+# (node:868159) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: approval binds the exact action and arguments and executes once
+ok 17 - approval binds the exact action and arguments and executes once
+  ---
+  duration_ms: 847.566488
+  type: 'test'
+  ...
+# Subtest: kill switch outranks a valid token without consuming it
+ok 18 - kill switch outranks a valid token without consuming it
+  ---
+  duration_ms: 677.294184
+  type: 'test'
+  ...
+# Subtest: read-only principal cannot approve, execute, reject or release the kill switch
+ok 19 - read-only principal cannot approve, execute, reject or release the kill switch
+  ---
+  duration_ms: 1041.871808
+  type: 'test'
+  ...
+# Subtest: expiry, tampered signatures and different sessions are refused
+ok 20 - expiry, tampered signatures and different sessions are refused
+  ---
+  duration_ms: 721.555478
+  type: 'test'
+  ...
+# Subtest: resolved incidents, stale proposals and rejected responses cannot execute
+ok 21 - resolved incidents, stale proposals and rejected responses cannot execute
+  ---
+  duration_ms: 725.227817
+  type: 'test'
+  ...
+# Subtest: registry rejects unknown action, extra keys, prototype keys and unbounded pause
+ok 22 - registry rejects unknown action, extra keys, prototype keys and unbounded pause
+  ---
+  duration_ms: 1.723797
+  type: 'test'
+  ...
+# Subtest: four competing processes consume an approval exactly once
+ok 23 - four competing processes consume an approval exactly once
+  ---
+  duration_ms: 566.23193
+  type: 'test'
+  ...
+# Subtest: token and approval binding survive an application restart
+ok 24 - token and approval binding survive an application restart
+  ---
+  duration_ms: 321.659262
+  type: 'test'
+  ...
+# Subtest: audit rows cannot be overwritten or deleted
+ok 25 - audit rows cannot be overwritten or deleted
+  ---
+  duration_ms: 282.39541
+  type: 'test'
+  ...
+# Subtest: failed dispatch rolls back token consumption and preserves an auditable denial
+ok 26 - failed dispatch rolls back token consumption and preserves an auditable denial
+  ---
+  duration_ms: 379.524849
+  type: 'test'
+  ...
+# (node:868203) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: backup/restore preserves incidents and rejects overwrite or checksum corruption
+ok 27 - backup/restore preserves incidents and rejects overwrite or checksum corruption
+  ---
+  duration_ms: 712.361208
+  type: 'test'
+  ...
+# Subtest: TLS inspection records expiry and trust for valid.crt without external DNS
+ok 28 - TLS inspection records expiry and trust for valid.crt without external DNS
+  ---
+  duration_ms: 38.599822
+  type: 'test'
+  ...
+# Subtest: TLS inspection records expiry and trust for expired.crt without external DNS
+ok 29 - TLS inspection records expiry and trust for expired.crt without external DNS
+  ---
+  duration_ms: 11.397051
+  type: 'test'
+  ...
+# Subtest: TLS inspection records expiry and trust for selfsigned.crt without external DNS
+ok 30 - TLS inspection records expiry and trust for selfsigned.crt without external DNS
+  ---
+  duration_ms: 11.224406
+  type: 'test'
+  ...
+# Subtest: TLS identity mismatch is never reported trusted
+ok 31 - TLS identity mismatch is never reported trusted
+  ---
+  duration_ms: 10.005335
+  type: 'test'
+  ...
+# Subtest: exact numeric tokens reject substring and formerly exempt zero/one/year claims
+ok 32 - exact numeric tokens reject substring and formerly exempt zero/one/year claims
+  ---
+  duration_ms: 5.644774
+  type: 'test'
+  ...
+# Subtest: false incident negation is detected independently of number claims
+ok 33 - false incident negation is detected independently of number claims
+  ---
+  duration_ms: 0.758081
+  type: 'test'
+  ...
+# Subtest: generic banned-pattern and shingle checks are pure and deterministic
+ok 34 - generic banned-pattern and shingle checks are pure and deterministic
+  ---
+  duration_ms: 1.460624
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5883.195455

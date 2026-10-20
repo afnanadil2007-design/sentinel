@@ -45,7 +45,7 @@ test('agent registry rejects invented tools and invalid read arguments; injectio
 });
 test('SSRF blocks mapped IPv6, metadata, private/multicast/documentation targets',()=>{
   for(const address of ['127.0.0.1','10.1.2.3','169.254.169.254','192.168.1.1','100.64.0.1','::1','::ffff:7f00:1','::ffff:169.254.169.254','fe80::1','fc00::1','2001:db8::1','224.0.0.1'])assert.equal(isPrivateAddress(address),true,address);
-  assert.equal(isPrivateAddress('93.184.216.34'),false);assert.equal(isPrivateAddress('2606:4700:4700::1111'),false);
+  assert.equal(isPrivateAddress('93.184.216.34'),false);assert.equal(isPrivateAddress('192.0.66.1'),false);assert.equal(isPrivateAddress('2606:4700:4700::1111'),false);
 });
 test('mixed DNS answers fail closed and credential-bearing URLs are refused',async()=>{
   const resolver=(async()=>[{address:'93.184.216.34',family:4},{address:'127.0.0.1',family:4}]) as unknown as Parameters<typeof publicAddresses>[1];
