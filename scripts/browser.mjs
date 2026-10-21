@@ -48,8 +48,13 @@ try {
     page.on('console', message => { if (message.type() === 'error' && !expectedFailure) issues.push(message.text()); });
     const button = name => page.getByRole('button', { name, exact: true });
     const refresh = async () => {
+        const heading = page.locator('.incident-sheet h2');
+        const previousHeading = await heading.elementHandle();
         await button('Refresh workspace').click();
-        await page.locator('.incident-sheet h2').waitFor();
+        // An already-visible heading belongs to the old view, not the completed refresh.
+        await page.waitForFunction(previous => !previous.isConnected, previousHeading);
+        await heading.waitFor();
+        await previousHeading.dispose();
     };
     const screenshot = (name, fullPage = true) => page.screenshot({ path: `evidence/${name}.png`, fullPage });
     await page.goto(base);
@@ -132,6 +137,11 @@ try {
             await page.locator('.approval-footnote').innerText() === 'Historical record · execution unavailable' &&
             await page.locator('.historical-notice').first().innerText().then(text => text.includes('Target superseded')));
     });
+    // Keep refresh asynchronous before the age/focus assertion, even on fast machines.
+    await page.route('**/api/workspace?mode=*', async route => {
+        await new Promise(resolve => setTimeout(resolve, 250));
+        await route.continue();
+    });
     await detailFixture('legacy-provenance', data => {
         Object.assign(data.incident, { state: 'superseded', provenance: 'legacy-ambiguous', revision: null, monitorSnapshot: null });
         data.monitor = null; data.unassignedObservations = data.observations; data.observations = [];
@@ -153,6 +163,7 @@ try {
     check('Stale evidence disables Review and offers direct recovery',
         await button('Review response').isDisabled() && await button('Refresh evidence').isVisible() &&
         await page.locator('.freshness-warning').innerText().then(text => text.includes('stale')));
+    await page.unroute('**/api/workspace?mode=*');
     await screenshot('stale-review');
     await page.clock.setFixedTime(new Date(realTime));
     await refresh();
