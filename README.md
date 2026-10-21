@@ -25,10 +25,10 @@ For an existing Node 22.23.2 installation without nvm, put that installation's `
 ## What works
 
 - HTTP response and TLS expiry/trust checks against explicitly configured public endpoints; private/mixed DNS destinations and redirects are refused. Two failing observations open one incident; two healthy observations resolve it. Unknown remains distinct from healthy. [Monitoring tests](test/monitoring.test.ts), [TLS fixtures/tests](test/tls.test.ts).
-- Durable scheduling with SQLite claims, expiring leases and crash recovery. Removed configuration targets are disabled without deleting their evidence. [Store](src/store.ts), [configuration](src/config.ts).
+- Durable scheduling with SQLite claims, expiring leases and crash recovery. Target revisions and incident episodes isolate evidence across reconfiguration and recovery. Removed/superseded targets invalidate unexecuted responses without deleting history. [Store](src/store.ts), [configuration](src/config.ts).
 - Incident workspace with source payloads, timeline, uncertainty, proposed response, exact arguments and append-only audit history. [Browser journey](scripts/browser.mjs), [mobile screenshot](evidence/workspace-390.png).
 - A fixed, validated tool boundary. The deterministic agent can read an incident and propose a response; it cannot execute it. No shell, file, arbitrary-fetch, deploy or payment tool exists. [Agent](src/agent.ts), [argument schemas](src/schema.ts).
-- HMAC-bound approvals: exact proposal/action/arguments, approving session, expiry, atomic one-use claim, kill-switch precedence and transaction rollback. Execution supports only incident acknowledgement and a 5/15-minute monitor pause. [Policy tests, including competing processes](test/policy.test.ts).
+- HMAC-bound approvals: exact action/arguments and frozen reviewed evidence/rationale, approving session, expiry, atomic one-use claim, kill-switch precedence and transaction rollback. Current failing evidence is required at approval and execution. The agent suggests acknowledgement only; the dispatcher retains a bounded internal manual-pause primitive, with no HTTP/UI proposal-creation path. [Policy tests, including competing processes](test/policy.test.ts).
 - Read-only role enforcement, HttpOnly/SameSite sessions, same-origin JSON mutations, loopback Host checks, request limits and strict CSP. [API tests](test/api.test.ts).
 - Verified local backup/restore, strict compilation, deterministic evaluation and CI definition. [Recovery test](test/recovery.test.ts), [CI](.github/workflows/checks.yml).
 
@@ -40,7 +40,13 @@ Copy `config/example.json` to a new local configuration and replace the reserved
 SENTINEL_CONFIG=./config/local.json npm start
 ```
 
-Switch the UI to **Configured checks**. Definitions reconcile at startup: missing definitions are disabled; a target change supersedes its previous active incident; observations remain attributable to their original source. No config file means no configured endpoint is enabled. There is no arbitrary URL input in the agent or browser. Example configuration is documentation, not a live target list.
+Switch the UI to **Configured checks**. Definitions reconcile at startup: missing definitions are disabled; a target change supersedes its previous active incident and starts a new revision. Both opening failures belong to their episode, and historical detail retains the original target. Configuration changes never imply recovery. No config file means no configured endpoint is enabled. There is no arbitrary URL input in the agent or browser. Example configuration is documentation, not a live target list.
+
+## Evidence and migration
+
+Approval requires a verified, current failing check within an interval-relative window: at the default one-minute interval, ten minutes for acknowledgement. Unknown, stale and future-dated evidence is refused. The frozen snapshot must also remain fresh; a newly created proposal does not make old observations current. [Full evidence policy](docs/EVIDENCE-POLICY.md).
+
+Existing Sentinel v1 databases migrate conservatively to v2 when opened: legacy records retain their contents with ambiguous provenance, old unexecuted proposals are invalidated, and new checks establish verified episodes. The release pass did not open or reset existing ignored local databases. Back up an existing Sentinel database to a new path before first starting upgraded code. Never point Sentinel at a JARVIS/Growth Engine database.
 
 ## Verify
 
@@ -52,7 +58,7 @@ npm run browser
 
 Browser verification needs installed Chromium. Set `SENTINEL_BROWSER=/path/to/chrome`, or use an existing Playwright Chromium cache. CI's browser-install step runs only on its runner. It is not invoked during ordinary `npm ci`.
 
-Measured local results: **34 backend tests**, **24 deterministic evaluation scenarios**, and **37 browser assertions**. See the [verification ledger](docs/VERIFICATION.md) and machine-readable [evaluation](evidence/evaluation.json) / [browser](evidence/browser.json) results. These synthetic checks are not real-world accuracy, uptime, security certification, or model-performance measurements. The GitHub Actions definition has not run remotely.
+Measured local results: **61 backend tests**, **24 deterministic evaluation scenarios**, and **64 browser assertions**. See the [verification ledger](docs/VERIFICATION.md) and machine-readable [evaluation](evidence/evaluation.json) / [browser](evidence/browser.json) results. These synthetic checks are not real-world accuracy, uptime, security certification, or model-performance measurements. The GitHub Actions definition has not run remotely.
 
 ## Backup and restore
 

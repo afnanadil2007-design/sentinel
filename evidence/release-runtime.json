@@ -1,0 +1,7 @@
+{
+  "expectedNode": "22.23.2",
+  "actualNode": "22.23.2",
+  "npm": "10.9.8",
+  "sqlite": "3.51.3",
+  "versionMatch": true
+}

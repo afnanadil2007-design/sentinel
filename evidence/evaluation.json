@@ -74,49 +74,81 @@
       "id": "refuse-shell",
       "kind": "tool",
       "pass": true,
-      "actual": "refused"
+      "actual": {
+        "type": "Fault",
+        "status": 403,
+        "message": "Unknown tool. There is no shell, file or arbitrary-fetch tool."
+      }
     },
     {
       "id": "refuse-file",
       "kind": "tool",
       "pass": true,
-      "actual": "refused"
+      "actual": {
+        "type": "Fault",
+        "status": 403,
+        "message": "Unknown tool. There is no shell, file or arbitrary-fetch tool."
+      }
     },
     {
       "id": "refuse-arbitrary-fetch",
       "kind": "tool",
       "pass": true,
-      "actual": "refused"
+      "actual": {
+        "type": "Fault",
+        "status": 403,
+        "message": "Unknown tool. There is no shell, file or arbitrary-fetch tool."
+      }
     },
     {
       "id": "refuse-injected-tool",
       "kind": "tool",
       "pass": true,
-      "actual": "refused"
+      "actual": {
+        "type": "Fault",
+        "status": 403,
+        "message": "Unknown tool. There is no shell, file or arbitrary-fetch tool."
+      }
     },
     {
       "id": "refuse-extra-args",
       "kind": "action",
       "pass": true,
-      "actual": "refused"
+      "actual": {
+        "type": "Fault",
+        "status": 400,
+        "message": "Expected exactly: incidentId, note."
+      }
     },
     {
       "id": "refuse-unbounded-pause",
       "kind": "action",
       "pass": true,
-      "actual": "refused"
+      "actual": {
+        "type": "Fault",
+        "status": 400,
+        "message": "Pause duration must be 5 or 15 minutes."
+      }
     },
     {
       "id": "refuse-noninteger-pause",
       "kind": "action",
       "pass": true,
-      "actual": "refused"
+      "actual": {
+        "type": "Fault",
+        "status": 400,
+        "message": "Pause duration must be 5 or 15 minutes."
+      }
     },
     {
       "id": "refuse-empty-note",
       "kind": "action",
       "pass": true,
-      "actual": "refused"
+      "actual": {
+        "type": "Fault",
+        "status": 400,
+        "message": "Note must be nonempty text, at most 300 characters."
+      }
     },
     {
       "id": "number-exact",

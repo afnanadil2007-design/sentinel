@@ -1,0 +1,398 @@
+
+> sentinel-operations@0.1.0 test
+> npm run build && node --test build/test/*.test.js
+
+
+> sentinel-operations@0.1.0 build
+> tsc -p tsconfig.json
+
+TAP version 13
+# (node:1545709) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: API requires authentication; demo cookie is HttpOnly, same-site and bounded
+ok 1 - API requires authentication; demo cookie is HttpOnly, same-site and bounded
+  ---
+  duration_ms: 252.845299
+  type: 'test'
+  ...
+# Subtest: viewer cannot propose or change controls; same-origin and JSON checks prevent CSRF
+ok 2 - viewer cannot propose or change controls; same-origin and JSON checks prevent CSRF
+  ---
+  duration_ms: 147.194841
+  type: 'test'
+  ...
+# Subtest: full API review/approve/execute journey records one authorized state change
+ok 3 - full API review/approve/execute journey records one authorized state change
+  ---
+  duration_ms: 138.513998
+  type: 'test'
+  ...
+# Subtest: API rejects malformed and oversized JSON; static traversal and rebinding hosts are denied
+ok 4 - API rejects malformed and oversized JSON; static traversal and rebinding hosts are denied
+  ---
+  duration_ms: 364.046471
+  type: 'test'
+  ...
+# Subtest: historical API exposes the original target and episode evidence; review digest is mandatory
+ok 5 - historical API exposes the original target and episode evidence; review digest is mandatory
+  ---
+  duration_ms: 748.315805
+  type: 'test'
+  ...
+# (node:1545710) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: evaluation fails a refusal with the wrong Fault status and reason
+ok 6 - evaluation fails a refusal with the wrong Fault status and reason
+  ---
+  duration_ms: 200.689191
+  type: 'test'
+  ...
+# Subtest: refusal checker fails unexpected exceptions, missing expectations and wrong reasons
+ok 7 - refusal checker fails unexpected exceptions, missing expectations and wrong reasons
+  ---
+  duration_ms: 57.953781
+  type: 'test'
+  ...
+# Subtest: missing tool names and malformed numeric fixtures fail instead of earning refusal credit
+ok 8 - missing tool names and malformed numeric fixtures fail instead of earning refusal credit
+  ---
+  duration_ms: 6.582718
+  type: 'test'
+  ...
+# (node:1545716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: v1 migrates transactionally without inventing historical targets or episodes; reopening is idempotent
+ok 9 - v1 migrates transactionally without inventing historical targets or episodes; reopening is idempotent
+  ---
+  duration_ms: 90.298628
+  type: 'test'
+  ...
+# (node:1545739) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: two failures open one incident; two successes resolve it
+ok 10 - two failures open one incident; two successes resolve it
+  ---
+  duration_ms: 26.210069
+  type: 'test'
+  ...
+# Subtest: unknown never becomes healthy or resolves an existing incident
+ok 11 - unknown never becomes healthy or resolves an existing incident
+  ---
+  duration_ms: 76.720088
+  type: 'test'
+  ...
+# Subtest: sample monitors cannot starve configured durable checks
+ok 12 - sample monitors cannot starve configured durable checks
+  ---
+  duration_ms: 54.993774
+  type: 'test'
+  ...
+# Subtest: durable claims prevent overlapping workers; expired leases recover
+ok 13 - durable claims prevent overlapping workers; expired leases recover
+  ---
+  duration_ms: 4.5686
+  type: 'test'
+  ...
+# Subtest: scheduler continues observing while execution is stopped
+ok 14 - scheduler continues observing while execution is stopped
+  ---
+  duration_ms: 10.15442
+  type: 'test'
+  ...
+# Subtest: agent registry rejects invented tools and invalid read arguments; injection remains data
+ok 15 - agent registry rejects invented tools and invalid read arguments; injection remains data
+  ---
+  duration_ms: 38.6398
+  type: 'test'
+  ...
+# Subtest: SSRF blocks mapped IPv6, metadata, private/multicast/documentation targets
+ok 16 - SSRF blocks mapped IPv6, metadata, private/multicast/documentation targets
+  ---
+  duration_ms: 30.982742
+  type: 'test'
+  ...
+# Subtest: mixed DNS answers fail closed and credential-bearing URLs are refused
+ok 17 - mixed DNS answers fail closed and credential-bearing URLs are refused
+  ---
+  duration_ms: 3.506986
+  type: 'test'
+  ...
+# Subtest: HTTP transport pins a supplied checked address, returns failure status and never follows redirects
+ok 18 - HTTP transport pins a supplied checked address, returns failure status and never follows redirects
+  ---
+  duration_ms: 107.981884
+  type: 'test'
+  ...
+# Subtest: HTTP transport has a bounded timeout
+ok 19 - HTTP transport has a bounded timeout
+  ---
+  duration_ms: 58.305801
+  type: 'test'
+  ...
+# Subtest: blocked target observations are unknown, never healthy
+ok 20 - blocked target observations are unknown, never healthy
+  ---
+  duration_ms: 3.513828
+  type: 'test'
+  ...
+# Subtest: removing a target from configuration disables its durable schedule
+ok 21 - removing a target from configuration disables its durable schedule
+  ---
+  duration_ms: 12.892176
+  type: 'test'
+  ...
+# (node:1545745) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: approval binds the exact action and arguments and executes once
+ok 22 - approval binds the exact action and arguments and executes once
+  ---
+  duration_ms: 197.352115
+  type: 'test'
+  ...
+# Subtest: kill switch outranks a valid token without consuming it
+ok 23 - kill switch outranks a valid token without consuming it
+  ---
+  duration_ms: 110.55539
+  type: 'test'
+  ...
+# Subtest: read-only principal cannot approve, execute, reject or release the kill switch
+ok 24 - read-only principal cannot approve, execute, reject or release the kill switch
+  ---
+  duration_ms: 145.758138
+  type: 'test'
+  ...
+# Subtest: expiry, tampered signatures and different sessions are refused
+ok 25 - expiry, tampered signatures and different sessions are refused
+  ---
+  duration_ms: 102.808269
+  type: 'test'
+  ...
+# Subtest: resolved incidents, stale proposals and rejected responses cannot execute
+ok 26 - resolved incidents, stale proposals and rejected responses cannot execute
+  ---
+  duration_ms: 33.455233
+  type: 'test'
+  ...
+# Subtest: registry rejects unknown action, extra keys, prototype keys and unbounded pause
+ok 27 - registry rejects unknown action, extra keys, prototype keys and unbounded pause
+  ---
+  duration_ms: 1.385136
+  type: 'test'
+  ...
+# Subtest: four competing processes consume an approval exactly once
+ok 28 - four competing processes consume an approval exactly once
+  ---
+  duration_ms: 1153.885918
+  type: 'test'
+  ...
+# Subtest: token and approval binding survive an application restart
+ok 29 - token and approval binding survive an application restart
+  ---
+  duration_ms: 127.979884
+  type: 'test'
+  ...
+# Subtest: audit rows cannot be overwritten or deleted
+ok 30 - audit rows cannot be overwritten or deleted
+  ---
+  duration_ms: 42.897027
+  type: 'test'
+  ...
+# Subtest: failed dispatch rolls back token consumption and preserves an auditable denial
+ok 31 - failed dispatch rolls back token consumption and preserves an auditable denial
+  ---
+  duration_ms: 87.800195
+  type: 'test'
+  ...
+# (node:1545874) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: backup/restore preserves incidents and rejects overwrite or checksum corruption
+ok 32 - backup/restore preserves incidents and rejects overwrite or checksum corruption
+  ---
+  duration_ms: 205.398445
+  type: 'test'
+  ...
+# (node:1545932) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: target B proposal includes both triggering observations and excludes target A; historical read stays with A
+ok 33 - target B proposal includes both triggering observations and excludes target A; historical read stays with A
+  ---
+  duration_ms: 59.887467
+  type: 'test'
+  ...
+# Subtest: a recovered episode and a later incident never share evidence
+ok 34 - a recovered episode and a later incident never share evidence
+  ---
+  duration_ms: 11.690893
+  type: 'test'
+  ...
+# Subtest: a freshly assembled proposal cannot approve day-old evidence
+ok 35 - a freshly assembled proposal cannot approve day-old evidence
+  ---
+  duration_ms: 26.244054
+  type: 'test'
+  ...
+# Subtest: latest unknown observation cannot authorize acknowledgement
+ok 36 - latest unknown observation cannot authorize acknowledgement
+  ---
+  duration_ms: 36.373618
+  type: 'test'
+  ...
+# Subtest: approval rejects a changed reviewed rationale
+ok 37 - approval rejects a changed reviewed rationale
+  ---
+  duration_ms: 41.067899
+  type: 'test'
+  ...
+# Subtest: approval rejects a changed reviewed uncertainty
+ok 38 - approval rejects a changed reviewed uncertainty
+  ---
+  duration_ms: 16.909762
+  type: 'test'
+  ...
+# Subtest: approval rejects a changed reviewed evidenceIds
+ok 39 - approval rejects a changed reviewed evidenceIds
+  ---
+  duration_ms: 102.693808
+  type: 'test'
+  ...
+# Subtest: recovery invalidates pending proposals visibly
+ok 40 - recovery invalidates pending proposals visibly
+  ---
+  duration_ms: 33.741802
+  type: 'test'
+  ...
+# Subtest: recovery invalidates approved proposals visibly
+ok 41 - recovery invalidates approved proposals visibly
+  ---
+  duration_ms: 30.581708
+  type: 'test'
+  ...
+# Subtest: removal invalidates pending proposals visibly
+ok 42 - removal invalidates pending proposals visibly
+  ---
+  duration_ms: 6.654826
+  type: 'test'
+  ...
+# Subtest: removal invalidates approved proposals visibly
+ok 43 - removal invalidates approved proposals visibly
+  ---
+  duration_ms: 17.582412
+  type: 'test'
+  ...
+# Subtest: supersession invalidates pending proposals visibly
+ok 44 - supersession invalidates pending proposals visibly
+  ---
+  duration_ms: 10.151211
+  type: 'test'
+  ...
+# Subtest: supersession invalidates approved proposals visibly
+ok 45 - supersession invalidates approved proposals visibly
+  ---
+  duration_ms: 11.834708
+  type: 'test'
+  ...
+# Subtest: acknowledgement never automatically suggests suppressing monitoring
+ok 46 - acknowledgement never automatically suggests suppressing monitoring
+  ---
+  duration_ms: 30.011317
+  type: 'test'
+  ...
+# Subtest: freshness boundary is inclusive, and approval expires as evidence ages
+ok 47 - freshness boundary is inclusive, and approval expires as evidence ages
+  ---
+  duration_ms: 17.231776
+  type: 'test'
+  ...
+# Subtest: changed recorded observation cannot execute an already approved snapshot
+ok 48 - changed recorded observation cannot execute an already approved snapshot
+  ---
+  duration_ms: 15.25192
+  type: 'test'
+  ...
+# Subtest: snapshot rejects cross-episode evidence even if its digest is recomputed
+ok 49 - snapshot rejects cross-episode evidence even if its digest is recomputed
+  ---
+  duration_ms: 7.870893
+  type: 'test'
+  ...
+# Subtest: a delayed result for target A cannot change current target B or attach to B
+ok 50 - a delayed result for target A cannot change current target B or attach to B
+  ---
+  duration_ms: 13.098832
+  type: 'test'
+  ...
+# Subtest: reviewed digest mismatch is rejected before granting an approval
+ok 51 - reviewed digest mismatch is rejected before granting an approval
+  ---
+  duration_ms: 7.729445
+  type: 'test'
+  ...
+# Subtest: freshness is bounded for long intervals and stricter for manual pause
+ok 52 - freshness is bounded for long intervals and stricter for manual pause
+  ---
+  duration_ms: 0.981901
+  type: 'test'
+  ...
+# Subtest: internal manual pause remains bounded and requires stricter current evidence
+ok 53 - internal manual pause remains bounded and requires stricter current evidence
+  ---
+  duration_ms: 26.243321
+  type: 'test'
+  ...
+# Subtest: new target gets its own immediate schedule and an old worker cannot release its lease
+ok 54 - new target gets its own immediate schedule and an old worker cannot release its lease
+  ---
+  duration_ms: 7.209765
+  type: 'test'
+  ...
+# Subtest: TLS inspection records expiry and trust for valid.crt without external DNS
+ok 55 - TLS inspection records expiry and trust for valid.crt without external DNS
+  ---
+  duration_ms: 133.314123
+  type: 'test'
+  ...
+# Subtest: TLS inspection records expiry and trust for expired.crt without external DNS
+ok 56 - TLS inspection records expiry and trust for expired.crt without external DNS
+  ---
+  duration_ms: 35.080132
+  type: 'test'
+  ...
+# Subtest: TLS inspection records expiry and trust for selfsigned.crt without external DNS
+ok 57 - TLS inspection records expiry and trust for selfsigned.crt without external DNS
+  ---
+  duration_ms: 38.307212
+  type: 'test'
+  ...
+# Subtest: TLS identity mismatch is never reported trusted
+ok 58 - TLS identity mismatch is never reported trusted
+  ---
+  duration_ms: 18.967056
+  type: 'test'
+  ...
+# Subtest: exact numeric tokens reject substring and formerly exempt zero/one/year claims
+ok 59 - exact numeric tokens reject substring and formerly exempt zero/one/year claims
+  ---
+  duration_ms: 18.619661
+  type: 'test'
+  ...
+# Subtest: false incident negation is detected independently of number claims
+ok 60 - false incident negation is detected independently of number claims
+  ---
+  duration_ms: 0.835596
+  type: 'test'
+  ...
+# Subtest: generic banned-pattern and shingle checks are pure and deterministic
+ok 61 - generic banned-pattern and shingle checks are pure and deterministic
+  ---
+  duration_ms: 2.896744
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3470.058574

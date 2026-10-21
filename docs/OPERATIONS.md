@@ -22,3 +22,24 @@ Restore refuses existing targets or WAL/SHM companions, verifies checksum, SQLit
 Disk budget: no runtime npm dependencies, model downloads, Docker images, generated video or marketing media. The development dependency tree was about 41 MB. Runtime database/audit/observation growth is currently unbounded; limit long-running experiments and add retention/quota monitoring before unattended use. Never clean up the user's unrelated caches or source artifacts automatically.
 
 CI is defined for compilation/backend tests, evaluation and a fresh synthetic browser journey. The workflow may download Chromium on its own runner; local installs use Playwright Core without a browser postinstall. The remote workflow has not been triggered in this pass.
+
+## Upgrading an existing Sentinel database
+
+Keep a backup at a new path before starting upgraded code. Schema v2 migrates v1
+transactionally and idempotently; restore supports manifests for schemas 1 and 2.
+Legacy observations remain unassigned/ambiguous, old pending/approved proposals
+become invalidated, and new checks start verified episodes. Audit, signing material
+and old content remain. No automatic sample reset occurs. Historical incidents
+remain inspectable under All incidents. The release pass tested migration on a
+synthetic v1 fixture and did not open existing ignored databases.
+
+Freshness can expire before an approval token does. Refresh current evidence and
+replace the proposal; acknowledgement never suppresses future checks. The
+scheduler gives a new target revision an immediate independent schedule; delayed
+old workers cannot overwrite its lease or next-due time.
+
+Release export: `python3 scripts/release.py --archive` requires a clean tree,
+scans reachable local history and exports tracked HEAD only. It verifies each ZIP
+file against its Git blob. Protect database backups separately. The previous
+review ZIP reported to include `.git`, dependencies, SQLite/WAL and signing material
+must not be published; it is neither reused nor certified safe by this pass.

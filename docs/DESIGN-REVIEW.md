@@ -86,5 +86,5 @@ browser/test load timed out; the local redirect fixture budget was increased fro
 are retained/recorded and final commands run sequentially.
 
 The existing Figma board remains a dated earlier artifact; it was not updated or
-used as proof of this pass. Questions skipped: the user supplied concrete defects,
-a fixed visual identity and authorization to complete this correction pass.
+used as proof of this pass. Questions skipped: zero unresolved priority design issues after the scoped
+corrections. The brief fixed the visual direction and authorized their completion.
