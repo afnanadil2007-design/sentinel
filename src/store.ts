@@ -36,7 +36,10 @@ export class Store {
     incident(key: string): Incident | undefined { return this.list<Incident>('incidents').find(row => row.id === key); }
     proposal(key: string): Proposal | undefined { return this.list<Proposal>('proposals').find(row => row.id === key); }
     putMonitor(m: Monitor, nextDue?: number): void {
-        this.db.prepare(`INSERT INTO monitors(id,data,next_due) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data`).run(m.id, JSON.stringify(m), nextDue ?? Date.now());
+        this.db.prepare(`INSERT INTO monitors(id,data,next_due) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET
+            next_due=CASE WHEN json_extract(monitors.data,'$.revision') IS NOT json_extract(excluded.data,'$.revision') THEN excluded.next_due ELSE monitors.next_due END,
+            lease_until=CASE WHEN json_extract(monitors.data,'$.revision') IS NOT json_extract(excluded.data,'$.revision') THEN 0 ELSE monitors.lease_until END,
+            data=excluded.data`).run(m.id, JSON.stringify(m), nextDue ?? Date.now());
         this.db.prepare('INSERT OR IGNORE INTO monitor_revisions VALUES(?,?,?)').run(m.revision, m.id, JSON.stringify(m));
     }
     putIncident(incident: Incident): void {
@@ -106,7 +109,7 @@ export class Store {
         });
     }
     finishRun(monitor: Monitor, runId: string, now: number, outcome: string): void {
-        this.db.prepare('UPDATE monitors SET lease_until=0,next_due=? WHERE id=?').run(now + monitor.intervalMs, monitor.id);
+        this.db.prepare("UPDATE monitors SET lease_until=0,next_due=? WHERE id=? AND json_extract(data,'$.revision')=?").run(now + monitor.intervalMs, monitor.id, monitor.revision);
         this.db.prepare('UPDATE check_runs SET completed=?,outcome=? WHERE id=?').run(now, outcome, runId);
     }
     close(): void { this.db.close(); }

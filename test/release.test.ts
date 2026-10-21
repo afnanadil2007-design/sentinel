@@ -172,3 +172,15 @@ test('internal manual pause remains bounded and requires stricter current eviden
     policy.execute(proposal.id, proposal.action, proposal.args, token, operator);
     assert.equal(f.store.monitor(f.monitor.id)?.pausedUntil, now + 420_000);
 });
+
+test('new target gets its own immediate schedule and an old worker cannot release its lease', t => {
+    const f = setup(t);
+    const oldRun = f.store.claimDue(now)[0]!;
+    reconcileMonitors(f.store, [{ ...f.monitor, target: 'https://b.example', intervalMs: 10_000 }]);
+    const newRun = f.store.claimDue(now + 1)[0];
+    assert.ok(newRun, 'Target B must be scheduled independently of target A’s in-flight lease');
+    f.store.finishRun(oldRun.monitor, oldRun.runId, now + 2, 'failing');
+    const schedule = f.store.db.prepare('SELECT next_due,lease_until FROM monitors WHERE id=?').get(f.monitor.id) as {next_due:number;lease_until:number};
+    assert.equal(schedule.lease_until, now + 30_001);
+    assert.equal(f.store.claimDue(now + 3).length, 0);
+});
