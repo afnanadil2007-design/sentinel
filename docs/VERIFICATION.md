@@ -1,61 +1,135 @@
-# Verification ledger
+# Final correction and release verification
 
-Date: 20 October 2026, Asia/Kolkata. Assertions below refer to commands actually executed locally; no remote CI/deployment or model run is implied.
+Date: 21 October 2026, Asia/Kolkata. All commands ran locally. No GitHub/Azure
+service, production endpoint, LLM or deployment was contacted in this pass.
 
-## Preflight
+## Exact code and runtime
 
-- Original working directory: `/home/afnan/Downloads/Growth+Jarvis`.
-- Initial disk: approximately 640 MB available on a 66 GB filesystem. Development tree about 41 MB; no browser/model/Docker download was needed.
-- Shell initially Node 20.20.2/npm 10.8.2. Used existing `/home/afnan/.nvm/versions/node/v22.23.2/bin` on PATH: Node 22.23.2, npm 10.9.8, SQLite 3.51.3. Python 3.12.3, Git 2.43.0. Chromium 151.0.7922.34 already cached.
-- Source Git statuses recorded in `ATTRIBUTION.md` and rechecked unchanged. No source installs/builds/tests were run because their entry points load ambient configuration and include external/commercial behavior.
-- No old `.env` values, databases, logs or credentials were read/copied. Only the newly generated synthetic databases were used for implementation tests.
+Independent checkout revision: **735e90ae2bdf4916ee64de1623d8280f2c50ce23**.
+This contains all final application, test, browser and release-tool code. The
+closing commit changes documentation and recorded evidence only. The archive
+manifest records the actual final HEAD and verifies every exported byte against
+that tree.
 
-## Commands and actual outcomes
+`.nvmrc` is exactly `22.23.2`; commands used the existing
+`/home/afnan/.nvm/versions/node/v22.23.2/bin` on PATH. Actual Node was **22.23.2**,
+npm **10.9.8**, bundled SQLite **3.51.3**, installed Chromium
+**151.0.7922.34**. Version equality was checked explicitly. `node:sqlite` emitted
+its experimental warning; it was recorded and not treated as a failure.
 
-Commands used the existing Node 22 PATH, from `sentinel/`:
+## Reproduced failures
 
-| Command | Outcome | Evidence |
-|---|---|---|
-| `npm install --ignore-scripts --no-audit --no-fund --prefer-offline` | 4 development packages installed; no runtime packages, no browser postinstall | `package-lock.json`; no model/Docker installation |
-| `npm run build` | Strict TypeScript compilation passed | `tsconfig.json`; final applicable test run also rebuilds |
-| Initial backend suite | 26/28 passed | `evidence/initial-tests.txt`; scheduler starvation plus a fetch Host-header test-harness issue |
-| `npm test` after corrections | 34/34 passed | `evidence/tests.txt` |
-| `npm run evaluate` | 24/24 synthetic scenarios passed | `evidence/evaluation-run.txt`, `evaluation.json` |
-| `npm run browser` | 37 assertions passed; no unexpected browser errors | `evidence/browser-run.txt`, `browser.json`, screenshots |
-| Four-process approval claim | One winner, one committed action/audit | `test/policy.test.ts` within the 34-test suite |
-| Native backup/restore | Passed; corruption and overwrite refused | `test/recovery.test.ts` within the same suite |
-| Static source inventory | No implementation file exceeds 400 lines | Final local check; component styles split for readability |
+| Command / code | Actual result | Record |
+| --- | --- | --- |
+| Build + `node --test build/test/release.test.js` against original implementation `2763279` with new regressions | **0/14 passed**: evidence mixing, stale/unknown approval, reviewed-context mutation, terminal lifecycle and automatic pause all reproduced | `evidence/release-before.txt`; regression commit `ca21041` |
+| Evaluation runner subprocess with wrong expected Fault/status/reason | **Failed as expected**: original runner incorrectly counted a 404 as the expected refusal | `evidence/evaluation-before.txt` |
+| Missing-tool fixture regression against intermediate runner | **Failed as expected**: malformed fixture could still receive refusal credit | `evidence/evaluation-fixture-before.txt` |
+| `node scripts/browser-baseline.mjs` | **Failed as expected** using historical frontend Git objects from `2763279`: 12px rationale, no queue hint, stale Review enabled | `evidence/frontend-before.json`, `frontend-before.txt` |
+| Target-replacement scheduler regression before its fix | **Failed as expected**: new revision inherited the previous in-flight lease | `evidence/schedule-before.txt`; fix `5046bc1` |
+| Intermediate concurrent backend/browser checks | Backend **57/58**, localhost redirect fixture exceeded 500ms under load; browser reopen also timed out in a separate concurrent run | `evidence/release-backend-concurrent-failure.txt`; failures were investigated, not called passes |
+| Intermediate effective-width focus assertion | **Failed** because programmatic focus was incorrectly expected to produce a keyboard focus ring | `evidence/release-browser-focus-failure.txt`; final journey uses actual Tab navigation |
 
-`node:sqlite` emits its experimental-feature warning on the pinned runtime. That warning is recorded, not suppressed or misrepresented as a failure.
+The local redirect fixture now has a 2000ms test budget; the runtime five-second
+transport limit is unchanged. Final verification was sequential. Backend and
+runner regressions were observed failing before their corresponding fixes.
+Historical-frontend reproduction uses a current synthetic local API with old client
+assets; it is UI evidence, not a replay of the old backend.
 
-The browser harness required two evidence-driven corrections while being completed: explicit focus wrapping in the dialog, and waiting for the asynchronous refresh before asserting stale UI. The latter was a harness timing defect, not evidence that stale data was treated as healthy. All browser results above refer to the completed final journey.
+## Final local results
 
-## Real tool usage
+| Command from `sentinel/` | Actual result | Record |
+| --- | --- | --- |
+| `npm test` | **61/61 passed**, strict build included | `evidence/release-tests.txt` |
+| `npm run evaluate` | **24/24 passed**, 0 failed | `evidence/release-evaluate.txt`, `evaluation.json` |
+| `npm run browser` | **64/64 checks passed**, no unexpected browser errors | `evidence/release-browser.txt`, `browser.json`, selected screenshots |
+| `git diff --check` and local Markdown target check | Passed; no missing local targets | `evidence/static-checks.json` |
+| `python3 scripts/release.py` | No credential-pattern/forbidden-path findings across reachable tracked history at tested revision | `evidence/release-secret-audit.json`; final archive reruns on closing HEAD |
 
-| Capability | Actual use / availability |
-|---|---|
-| frontend-design | Read and applied to direction studies, tokens and implementation. |
-| Impeccable | Context/seed/hook-status CLI, isolated critique A/B, initial detector. Default hook reports enabled; full edit interception not asserted. |
-| Playwright | MCP navigation checked; isolated installed Playwright Core drove the complete browser journey and screenshots. No local browser download. |
-| Chrome DevTools | Fresh-tab attempt failed because its profile was already running. Not claimed as successful analysis. |
-| Figma | Authenticated; created editable native direction board, screenshot-inspected it, and captured a synthetic-only implementation snapshot. |
-| Research / Exa | Research skill's required background agent wrote primary-source findings; Exa search/fetch authenticated. See `RESEARCH.md`. |
-| GitHub | Authentication/login lookup succeeded. Repository history inspected locally; no remote repository writes, PRs, pushes or deployments. |
-| Mobbin | Attempted; paid-plan restriction. Replaced with local product-specific visual studies. |
-| Product Design | Optional workflow not invoked. No claim of external UX reference research beyond the tools documented above. |
+Coverage includes v1 migration/idempotence without invented ownership; target
+reconfiguration, recovery/new episodes and original-target API inspection;
+triggering evidence; delayed old probes and lease isolation; freshness equality,
+day-old and unknown evidence; snapshot/source/rationale mutation; exact argument,
+actor, expiry, replay and four-process atomic claim; kill precedence and dispatcher
+rollback; refusal status/reason/exception/fixture validation; transport/TLS and
+backup/restore. No existing ignored local database was opened, reset or deleted.
+Migration tests create an independent synthetic v1 database.
 
-No voice, video, slide, image-generation, payment, Lovable or production-infrastructure tools were used. Fonts came from the existing OFL assets.
+## Independent clean checkout
 
-## Clean checkout
+A separate local clone of the exact revision above used **its own** fresh offline
+lockfile install, with no dependency symlink or adjacent source checkout. Because
+the main filesystem filled earlier, the checkout and temporary test data used RAM
+(`/dev/shm`). Each command's exit status was captured directly by subprocess.
 
-A separate local clone of implementation revision `a5b0249c435d5d00c778cabb0fb7212b0ddb50ac` completed an independent **offline** lockfile install (`npm ci --offline --ignore-scripts --no-audit --no-fund`), then passed **34 backend tests**, **24 evaluation scenarios** and **37 browser assertions**. No node_modules symlink or adjacent source checkout was used. All four commands returned exit code 0. The temporary clone and its dependency tree were removed after verification.
+| Command in independent checkout | Exit | Result |
+| --- | ---: | --- |
+| `npm ci --offline --ignore-scripts --no-audit --no-fund` | 0 | Four development packages installed from existing cache |
+| `node node_modules/typescript/bin/tsc -p tsconfig.json` | 0 | Strict compilation |
+| `node --test build/test/*.test.js` | 0 | **61 backend tests passed** |
+| `node build/scripts/evaluate.js` | 0 | **24 deterministic scenarios passed** |
+| `node scripts/browser.mjs` | 0 | **64 browser checks passed** |
 
-Machine record: [`evidence/clean-checkout.json`](../evidence/clean-checkout.json). Command output: `clean-offline-install.txt`, `clean-tests.txt`, `clean-evaluate.txt`, `clean-browser.txt` in `evidence/`. This ledger-only closing commit does not change the tested implementation.
+Direct Node invocation avoids executing npm-bin links on the RAM mount; it uses
+the same compiler/test/runner entry points as package scripts. Node pin equality,
+a real local dependency directory and absence of source-code diffs after tests were
+also verified. Full command arguments, timings and revision are recorded in
+[`evidence/clean-checkout.json`](../evidence/clean-checkout.json); command output is
+in `clean-offline-install.txt`, `clean-build.txt`, `clean-tests.txt`,
+`clean-evaluate.txt`, and `clean-browser.txt` beside it.
 
-Final code review also added regression assertions for legitimate public `192.0.66.x` targets and malformed non-ASCII approval signatures, retaining the 34-test count. The final clean clone includes those assertions. The local source file-size check covered 41 source/test/UI files; all were below 400 lines. Local documentation links resolved. Around 368 MB remained after the clean-checkout run; no unrelated user cache or data was removed.
+Disk exhaustion interrupted two working-file writes. Last good built templates,
+source context and regression evidence were preserved in RAM; both files were
+recovered, restored, strictly compiled and included in all final checks above.
+The user freed disk space. No unrelated files, caches or databases were removed.
+The recovery is complete; disk exhaustion is not an unresolved release blocker.
 
-The original repositories retain their initial Git statuses. Sentinel has fresh local history and no configured remote. The review server runs only on loopback at port 4317. Its first development sample snapshot was preserved under ignored `data/`; a new synthetic snapshot was seeded for review. No production dataset was reset.
+## Design and browser method
 
-## Limits of verification
+Frontend-design preserved the technical folio. Impeccable used isolated A/B
+assessments; the original dialog scrolling flaw was fixed and independently
+rechecked. Its source detector produced one reviewed static-markup false positive.
+CSP blocked its other-origin browser overlay; no overlay or weakened CSP is claimed.
+Details, initial heuristic scores and remaining optional refinements are in
+[`DESIGN-REVIEW.md`](DESIGN-REVIEW.md). No final heuristic score was invented.
 
-Only Chromium was exercised. Widths are emulated; 200% is CSS zoom/reflow, not physical browser-chrome zoom. Computed text contrast covers the selected rendered incident view. No production endpoint, Azure VM, real LLM or multi-model benchmark was contacted. No soak/load, real uptime, live heartbeat ingestion, public status-page, cloud-budget or production-deployment claim exists. CI was authored but not executed on GitHub.
+Playwright inspected actual rendered screenshots at desktop, effective-width and
+mobile sizes. The final harness applies **no CSS zoom**. 720×500 and 640×500 CSS
+viewports exercise effective layout widths of 1440/1280 windows at 200%; this is
+responsive reflow, not browser-chrome zoom or text-only enlargement. It asserts
+stacked evidence/response widths, keyboard focus and review bounds separately
+from document overflow. Review was exercised at 720×500, 390×844 and 320×780.
+Selected desktop, mobile, reflow, stale, review, denial and audit captures are
+tracked. Unknown/superseded/legacy UI tests intercept synthetic detail copies;
+backend/API tests separately exercise actual lifecycle and provenance.
+
+Only Chromium, emulated viewports and selected-view computed contrast were tested.
+Physical devices, other engines, screen readers, complete WCAG conformance,
+soak/load behavior, production authentication, real-model accuracy and hosted CI
+remain unverified. Deterministic evaluation is not a model benchmark.
+
+## Preservation, archive and handoff
+
+Original statuses were rechecked unchanged: JARVIS `production` remains ahead of
+its cached origin by one, with its existing untracked `&1`, `.claude/settings.json`
+and `.npmrc.backup`; Growth Engine `main` retains its two modified cleantext files
+and untracked founder manual. All prior Sentinel commits remain ancestors. Source
+repositories, existing ignored DBs, `.env` values and original logs were untouched.
+Only Sentinel files changed. Owned Sentinel loopback review servers were stopped
+cleanly, preserving their databases; no daemon, deployment or remote was created.
+
+The final `python3 scripts/release.py --archive` scans reachable tracked history,
+exports tracked HEAD only, and checks ZIP names and every file's bytes against Git.
+It excludes `.git`, dependencies, build output, database/WAL, credentials and local
+signing material. The only allowed private key is the deliberately public TLS
+fixture, documented beside it. Pattern scanning is bounded, not universal proof
+that every possible secret is absent. The earlier user-reported unsafe ZIP must
+not be published and was not reused or certified safe.
+
+Sentinel has no configured remote. PRIVATE push authorization was absent, so no
+GitHub write or hosted-CI inspection occurred. Repository description, sanitized
+summary and exact private-creation/push command are in [`RELEASE.md`](RELEASE.md).
+There are no unresolved blockers to the local release. External publication,
+production use and stronger verification listed above remain outside this pass.
+
+Older initial-test/design artifacts remain as dated history. The final counts and
+revision are the explicit records in this ledger and the new clean-checkout report.

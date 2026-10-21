@@ -1,28 +1,81 @@
 {
-  "revision": "a5b0249c435d5d00c778cabb0fb7212b0ddb50ac",
-  "method": "Separate local Git clone, independent offline npm ci from lockfile; no shared node_modules symlink",
-  "sourceRepositoriesRequired": false,
-  "availableBeforeBytes": 388030464,
-  "results": [
+  "revision": "735e90ae2bdf4916ee64de1623d8280f2c50ce23",
+  "location": "Independent local checkout in RAM after disk exhaustion; no source/DB copied from ignored paths",
+  "dependencies": "Fresh offline npm ci; node_modules is a real directory in this checkout, not a symlink",
+  "node": "v22.23.2",
+  "expectedNode": "22.23.2",
+  "commands": [
     {
-      "check": "offline-install",
+      "phase": "install",
+      "command": [
+        "npm",
+        "ci",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+      ],
       "exitCode": 0,
-      "seconds": 1.68
+      "elapsedSeconds": 1.77,
+      "log": "evidence/clean-offline-install.txt"
     },
     {
-      "check": "tests",
+      "phase": "build",
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "-p",
+        "tsconfig.json"
+      ],
       "exitCode": 0,
-      "seconds": 10.68
+      "elapsedSeconds": 5.08,
+      "log": "evidence/clean-build.txt"
     },
     {
-      "check": "evaluate",
+      "phase": "backend",
+      "command": [
+        "node",
+        "--test",
+        "build/test/api.test.js",
+        "build/test/evaluation.test.js",
+        "build/test/migration.test.js",
+        "build/test/monitoring.test.js",
+        "build/test/policy.test.js",
+        "build/test/recovery.test.js",
+        "build/test/release.test.js",
+        "build/test/tls.test.js",
+        "build/test/verification.test.js"
+      ],
       "exitCode": 0,
-      "seconds": 4.94
+      "elapsedSeconds": 2.57,
+      "log": "evidence/clean-tests.txt"
     },
     {
-      "check": "browser",
+      "phase": "evaluation",
+      "command": [
+        "node",
+        "build/scripts/evaluate.js"
+      ],
       "exitCode": 0,
-      "seconds": 8.03
+      "elapsedSeconds": 0.17,
+      "log": "evidence/clean-evaluate.txt"
+    },
+    {
+      "phase": "browser",
+      "command": [
+        "node",
+        "scripts/browser.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 25.97,
+      "log": "evidence/clean-browser.txt"
     }
-  ]
+  ],
+  "passed": true,
+  "testedAtUTC": "2026-10-21T09:29:46.669153+00:00",
+  "backendTests": 61,
+  "evaluationScenarios": 24,
+  "browserChecks": 64,
+  "nodeVersionVerified": true,
+  "codeDiffAfterTests": []
 }

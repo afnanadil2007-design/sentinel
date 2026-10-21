@@ -1,5 +1,1 @@
-
-> sentinel-operations@0.1.0 browser
-> node scripts/browser.mjs
-
-{"passed":37,"sizes":[{"width":1440,"viewport":1440,"document":1440},{"width":1024,"viewport":1024,"document":1024},{"width":768,"viewport":768,"document":768},{"width":390,"viewport":390,"document":390},{"width":320,"viewport":320,"document":320}],"unexpectedErrors":[]}
+{"passed":64,"sizes":[{"width":1440,"viewport":1440,"document":1440},{"width":1024,"viewport":1024,"document":1024},{"width":768,"viewport":768,"document":768},{"width":720,"viewport":720,"document":720},{"width":640,"viewport":640,"document":640},{"width":390,"viewport":390,"document":390},{"width":320,"viewport":320,"document":320}],"unexpectedErrors":[]}
