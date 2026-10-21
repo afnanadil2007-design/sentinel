@@ -1,0 +1,7 @@
+{
+  "revision": "2763279",
+  "method": "Historical frontend files served from local Git objects; current synthetic local API, new isolated browser context; no stored incident mutations.",
+  "rationaleFontPx": 12,
+  "mobileQueueHint": 0,
+  "staleReviewEnabled": true
+}

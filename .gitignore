@@ -17,3 +17,10 @@ evidence/*.png
 evidence/figma-capture/
 evidence/figma-capture-log.txt
 .impeccable/
+
+.release-work/
+releases/
+
+!evidence/reflow-720.png
+!evidence/approval-review-390.png
+!evidence/stale-review.png

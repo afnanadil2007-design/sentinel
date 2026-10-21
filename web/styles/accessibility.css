@@ -225,3 +225,94 @@
 .button.small {
   min-height:44px;
 }
+/* Revision provenance and review context are operational evidence, not fine print. */
+.episode-provenance,.freshness-policy,.freshness-warning,.historical-notice {
+  font-size:13px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+  margin-bottom:16px;
+}
+.episode-provenance { color:var(--muted); }
+.freshness-policy { color:var(--muted); margin-top:12px; }
+.freshness-warning,.historical-notice {
+  padding:12px;
+  background:#fbf4e6;
+  color:#654409;
+  border:1px solid #e2cfaa;
+  border-radius:6px;
+}
+.queue-scroll-hint { display:none; }
+.review-evidence { margin-block:20px; }
+.review-evidence h3 { font-size:16px; margin-bottom:10px; }
+.review-evidence p { margin-block:10px; }
+.review-evidence ol { padding-left:22px; }
+.review-evidence li { margin-block:12px; }
+.review-evidence li span,.review-evidence li small { display:block; margin-top:4px; }
+.review-evidence .code-value { overflow-wrap:anywhere; }
+.review-evidence summary,.legacy-records summary { cursor:pointer; min-height:44px; padding-block:10px; }
+.review-evidence details p { font-size:13px; }
+.legacy-records { padding:16px; }
+.response-column { min-width:0; }
+.response-column>* { min-width:0; }
+@media(max-width:1240px) {
+  .response-column { display:block; }
+  .response-column>.action-scope {
+    border-left:0;
+    border-block:1px solid var(--line);
+    padding:14px 0;
+    margin:18px 0;
+  }
+}
+@media(max-width:800px) {
+  .queue-scroll-hint {
+    display:block;
+    color:var(--muted);
+    font-size:13px;
+    margin:0 16px 10px;
+  }
+  #incident-list { scrollbar-width:auto; scrollbar-color:#7773ba #e8ebf2; scroll-padding-inline:12px; }
+  .incident-item { flex-basis:80%; max-width:300px; }
+  .response-rationale,.action-scope p,.uncertainty p,.evidence-content,
+  .signal-summary strong,.signal-summary p,.response-empty p,.response-caveat {
+    font-size:14px;
+  }
+  .evidence-content dd,.evidence-item summary small,.incident-subline,
+  .queue-meta,.queue-bottom,.response-evidence,.approval-footnote,.sheet-footer,
+  .tabs button,.fact-grid .target-fact dd,.page-heading p { font-size:13px; }
+  .incident-item>strong { font-size:14px; }
+  .tabs { flex-wrap:wrap; column-gap:18px; row-gap:0; }
+  .tabs button { white-space:normal; }
+  .fact-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .evidence-content dl { grid-template-columns:1fr; gap:4px; }
+  .evidence-content dd { margin-bottom:10px; }
+}
+/* Keep review context at the top while initial Cancel focus stays in a stable footer. */
+dialog[open] {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  gap:12px;
+  max-height:calc(100dvh - 32px);
+  overflow:hidden;
+}
+.dialog-body {
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:4px;
+  scrollbar-color:#7773ba #e8ebf2;
+}
+.dialog-body:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
+.dialog-body>p:first-child { margin-top:0; }
+.dialog-actions { margin-top:0; padding-top:8px; border-top:1px solid var(--line); }
+dialog .error-text:empty { display:none; }
+dialog .error-text { margin:0; }
+dialog p { font-size:13px; }
+/* Essential decision prose keeps the same readable scale on desktop and mobile. */
+.response-rationale,.action-scope p,.uncertainty p,.evidence-content,
+.signal-summary strong,.signal-summary p,.response-empty p,.response-caveat,
+dialog p { font-size:14px; }
+.evidence-content dd,.evidence-item summary small,.response-evidence,
+.approval-footnote,.sheet-footer,.arguments,.arguments code,.arguments pre,
+.approval-binding code,.approval-binding pre { font-size:13px; }
+.freshness-recovery { margin-block:16px; }
+[hidden] { display:none!important; }

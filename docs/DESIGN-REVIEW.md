@@ -1,28 +1,90 @@
-# Design review and correction evidence
+# Correction-pass design review
 
-The supplied brief explicitly delegated routine design choices. The implementation used frontend-design and Impeccable's Operate guidance. Three compact visual studies were produced in `docs/design/directions.html` and an editable Figma board. Review folio was selected for evidence/decision adjacency; no interactive user selection was claimed.
+Method: dual-agent (A: `/root/release_design_a`; B: `/root/release_design_b`).
+Frontend-design supplied the art direction: preserve the evidence-first technical
+folio, Plex typography, quiet status colors and evidence/decision adjacency.
+Impeccable Operate guidance supplied critique and craft checks. No new visual
+world, decorative animation or wholesale redesign was introduced.
 
-Impeccable context and concept-seed were invoked; hook status reported enabled with default configuration. No claim is made that the hook intercepted every Codex edit. Two isolated critique assessments were delegated because the selected critique skill requires them. Assessment A inspected product/design/source and its own browser context. Assessment B ran the CLI detector and separate browser/DOM checks. They did not see each other's findings before returning.
+A inspected product/design/source and rendered desktop 1440, effective 720 and
+mobile 390 in isolated browser contexts. B independently ran the source detector
+and inspected fresh native tabs. A completed before B's findings entered the
+parent synthesis. The initial diagnostic was 29/40, **not** a score for final code.
 
-Initial Assessment A scored 27/40 across ten usability heuristics. This was an initial diagnostic, not a score for the corrected build. It praised clear sample provenance, admitted uncertainty and bounded response scope. It found unnamed compact navigation, tiny operational text, missing mobile sign-out, undersized touch controls and excessive travel between evidence and response.
+| Nielsen heuristic | Initial A score / 4 | Initial finding |
+| --- | ---: | --- |
+| System status | 3 | Freshness was a render-time snapshot. |
+| Real-world language | 3 | Full revision IDs added reading effort. |
+| Control/freedom | 3 | Cancel, Escape and focus return worked. |
+| Consistency | 4 | Cohesive typography and native controls. |
+| Error prevention | 3 | Dialog entry scrolled past reviewed context. |
+| Recognition | 3 | Evidence/response adjacency; jump links on mobile. |
+| Efficiency | 2 | Ordinary Tab/search navigation, no triage accelerator. |
+| Minimalist design | 3 | Clear hierarchy; small desktop decision prose. |
+| Error recovery | 2 | Stale warning lacked its corresponding action. |
+| Help/documentation | 3 | Useful scope and uncertainty at decision points. |
 
-Assessment B's initial CLI scan returned one `dark-glow` warning at `web/index.html:0`. It was reviewed as a false positive: the main surface is light and the low-opacity navy shadow acts as neutral elevation, not a colored glow. The browser overlay was not injected because product CSP blocks inline/other-origin scripts; no security policy was weakened to run a design detector. Native browser MCP fresh-tab attempts encountered profile contention, so isolated installed Playwright Core contexts were used.
+## Findings and corrections
 
-## Focused correction phase
+- **Dialog entry:** Initial Cancel focus scrolled the outer dialog to its bottom,
+  hiding the title and exact action. The final dialog has a stable heading/action
+  row and an independently scrolling evidence body. Cancel uses preventScroll;
+  the body opens at zero. A rechecked 1440×1000 and 390×844; B rechecked 390×844
+  and 720×450. Title, context beginning and controls were visible in each.
+- **Text:** Decision prose is 14px on desktop/mobile; supporting evidence and
+  payloads are 13px. Hierarchy remains in headings, spacing and weight. Long
+  targets/revisions wrap without compressing evidence into narrow columns.
+- **Freshness recovery:** Stale/unknown Review is disabled with a reason, Refresh
+  evidence and a replacement path. The UI updates displayed age every fifteen
+  seconds without rerendering focused controls or implying new observations.
+  Static sample behavior is explicitly explained.
+- **Terminal state:** Invalidated historical responses retain provenance and exact
+  arguments but expose no Review or live approval wording. Executed responses say
+  the approval is consumed; rejected responses say no action executed.
+- **Mobile queue:** A visible sideways-scroll/Tab instruction, next-card peek,
+  native scrollbar and keyboard access communicate the intentional horizontal
+  strip. Evidence/response jump links remain available.
 
-- Explicit accessible names/titles on compact navigation; session ending remains available at every width.
-- Operational text scale raised, evidence-index contrast darkened, controls/disclosures enlarged; 320px topbar overflow corrected.
-- Evidence/response jump links and a compact queue at tablet/mobile widths. Primary response review moved earlier in its panel.
-- Native review dialog kept, with explicit keyboard wrap after browser evidence exposed a reverse-tab escape. Cancel receives initial focus; Escape restores focus.
-- Expected first-session handling uses a public session-status endpoint instead of generating a visible initial 401 browser error.
-- Component CSS split into readable, ordered files under `web/styles/`, each under 400 lines. The cascade is explicit in `web/styles.css`.
+A found moderate cognitive load from repeated full IDs, mitigated by readable
+wrapping and native payload disclosure. Extra triage accelerators and less repeated
+identifier presentation remain optional refinements. No post-correction heuristic
+score was invented. The significant emotional failure—execution controls appearing
+before the beginning of review—is corrected.
 
-Backend evidence in the same phase fixed configured-check starvation by filtering sample/disabled monitors before LIMIT, verified Host checks using a raw HTTP client, bounded DNS wait, and disabled removed configuration targets. Final boundary regression assertions cover public 192.0.66.x addresses and non-ASCII invalid signatures. Failed-action rollback and synthetic TLS coverage were added before final verification.
+B ran the CLI detector once before the final dialog/text changes. It returned one
+`flat-type-hierarchy` warning at `web/index.html:0`, a false positive from static
+loader markup/external CSS: rendered headings measured 27px with distinct body
+roles. Browser mutation preflight succeeded, but CSP blocked the other-origin
+`detect.js` injection. No overlay was displayed; no CSP restriction was relaxed.
+The detector live server and owned tabs were stopped. Later browser assertions
+cover final geometry and type; the initial detector is not claimed to scan final
+CSS. Context explicitly reported no automatic edit hook active.
 
-## Final evidence
+## Final rendered checks and limits
 
-`scripts/browser.mjs` launches a fresh isolated app/database and Chromium context. Its final JSON reports 37 successful assertions and no unexpected browser errors. It checks 1440, 1024, 768, 390 and 320 CSS-pixel widths, semantic navigation, session control, dialog focus/cancellation, approval/denial/rejection/audit, degraded refresh, empty and stale states, computed contrast in the selected incident view and reduced-motion computed transitions. Screenshots are saved under `evidence/`.
+The parent inspected actual 720px reflow and 390px review screenshots, including
+the beginning of the dialog and persistent controls. `scripts/browser.mjs` checks
+1440/1024/768/720/640/390/320 CSS widths, effective-width stacked evidence/response,
+keyboard focus, tabs, mobile queue, review, stale/unknown/legacy/historical states,
+denial, execution audit and reduced motion. Unknown/legacy/superseded rendering
+uses intercepted copies of local synthetic detail JSON; backend/API tests
+independently exercise actual lifecycle and ownership. Final counts are in the
+verification ledger and `evidence/browser.json`.
 
-200% verification uses CSS zoom plus equivalent responsive reflow. Physical devices, browser-chrome zoom, complete screen-reader testing and other browser engines are not claimed. The contrast computation is a bounded rendered-view check, not complete WCAG conformance. No post-correction heuristic score was invented.
+**No CSS zoom is used in the final harness.** 720×500 and 640×500 CSS viewports
+exercise effective layout widths corresponding to 1440/1280 windows at 200%.
+This is responsive reflow testing, not browser-chrome zoom or text-only enlargement.
+The previous 1440×8771 CSS-zoom image and scrollWidth assertion do not prove
+readable 200% browser zoom. Screenshots, stacked-column geometry, body width,
+keyboard access and dialog bounds are checked separately. Physical devices, other
+engines, screen-reader operation and complete WCAG conformance remain unverified.
 
-Figma artifact: https://www.figma.com/design/2qIyGXNKFkgz113tqj55ZJ. Direction board node `2:2`; implementation capture node `3:2`. Capture used a separate static synthetic-only HTML snapshot, leaving the application CSP unchanged. This dated artifact is not a live synchronization guarantee.
+During verification a programmatic-focus check incorrectly expected a keyboard
+focus ring; it was corrected to navigate with Tab. Another run under concurrent
+browser/test load timed out; the local redirect fixture budget was increased from
+500ms to 2000ms, below the unchanged runtime five-second transport bound. Failures
+are retained/recorded and final commands run sequentially.
+
+The existing Figma board remains a dated earlier artifact; it was not updated or
+used as proof of this pass. Questions skipped: the user supplied concrete defects,
+a fixed visual identity and authorization to complete this correction pass.
