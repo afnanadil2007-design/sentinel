@@ -1,0 +1,371 @@
+TAP version 13
+# (node:1500766) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: target B proposal includes both triggering observations and excludes target A; historical read stays with A
+not ok 1 - target B proposal includes both triggering observations and excludes target A; historical read stays with A
+  ---
+  duration_ms: 16.822746
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'a2',
+        'b1',
+        'b2'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'b1'
+    1: 'b2'
+  actual:
+    0: 'a2'
+    1: 'b1'
+    2: 'b2'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:32:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: a recovered episode and a later incident never share evidence
+not ok 2 - a recovered episode and a later incident never share evidence
+  ---
+  duration_ms: 7.534713
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'h2',
+        'new1',
+        'new2'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'new1'
+    1: 'new2'
+  actual:
+    0: 'h2'
+    1: 'new1'
+    2: 'new2'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:43:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: a freshly assembled proposal cannot approve day-old evidence
+not ok 3 - a freshly assembled proposal cannot approve day-old evidence
+  ---
+  duration_ms: 32.282081
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:46:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:49:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: latest unknown observation cannot authorize acknowledgement
+not ok 4 - latest unknown observation cannot authorize acknowledgement
+  ---
+  duration_ms: 6.904441
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:51:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:55:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: approval rejects a changed reviewed rationale
+not ok 5 - approval rejects a changed reviewed rationale
+  ---
+  duration_ms: 7.814972
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:58:5'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:69:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: approval rejects a changed reviewed uncertainty
+not ok 6 - approval rejects a changed reviewed uncertainty
+  ---
+  duration_ms: 5.485085
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:58:5'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:69:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: approval rejects a changed reviewed evidenceIds
+not ok 7 - approval rejects a changed reviewed evidenceIds
+  ---
+  duration_ms: 3.406339
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:58:5'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:69:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: recovery invalidates pending proposals visibly
+not ok 8 - recovery invalidates pending proposals visibly
+  ---
+  duration_ms: 6.71077
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:75:9'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'pending'
+    - 'invalidated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalidated'
+  actual: 'pending'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:86:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: recovery invalidates approved proposals visibly
+not ok 9 - recovery invalidates approved proposals visibly
+  ---
+  duration_ms: 10.522996
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:75:9'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'approved'
+    - 'invalidated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalidated'
+  actual: 'approved'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:86:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: removal invalidates pending proposals visibly
+not ok 10 - removal invalidates pending proposals visibly
+  ---
+  duration_ms: 5.562298
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:75:9'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'pending'
+    - 'invalidated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalidated'
+  actual: 'pending'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:86:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: removal invalidates approved proposals visibly
+not ok 11 - removal invalidates approved proposals visibly
+  ---
+  duration_ms: 7.67286
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:75:9'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'approved'
+    - 'invalidated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalidated'
+  actual: 'approved'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:86:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: supersession invalidates pending proposals visibly
+not ok 12 - supersession invalidates pending proposals visibly
+  ---
+  duration_ms: 4.435012
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:75:9'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'pending'
+    - 'invalidated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalidated'
+  actual: 'pending'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:86:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: supersession invalidates approved proposals visibly
+not ok 13 - supersession invalidates approved proposals visibly
+  ---
+  duration_ms: 6.415277
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:75:9'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'approved'
+    - 'invalidated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalidated'
+  actual: 'approved'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:86:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: acknowledgement never automatically suggests suppressing monitoring
+not ok 14 - acknowledgement never automatically suggests suppressing monitoring
+  ---
+  duration_ms: 9.003968
+  type: 'test'
+  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:93:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:99:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 0
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 385.818449
