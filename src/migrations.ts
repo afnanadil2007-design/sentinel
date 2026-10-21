@@ -1,10 +1,12 @@
+import { randomUUID } from 'node:crypto';
+import type { Monitor, Incident, Observation, Proposal } from './types.js';
 import type { DatabaseSync } from 'node:sqlite';
 export function migrate(db: DatabaseSync): void {
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, at INTEGER NOT NULL)`);
-    if (!db.prepare('SELECT version FROM schema_migrations WHERE version=1').get()) {
-      db.exec(`
+    db.exec('BEGIN IMMEDIATE');
+    try {
+        db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, at INTEGER NOT NULL)`);
+        if (!db.prepare('SELECT version FROM schema_migrations WHERE version=1').get()) {
+            db.exec(`
         CREATE TABLE monitors(id TEXT PRIMARY KEY, data TEXT NOT NULL CHECK(json_valid(data)), next_due INTEGER NOT NULL, lease_until INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE observations(id TEXT PRIMARY KEY, monitor_id TEXT NOT NULL REFERENCES monitors(id), at INTEGER NOT NULL, data TEXT NOT NULL CHECK(json_valid(data)));
         CREATE INDEX observation_time ON observations(monitor_id, at DESC);
@@ -18,8 +20,60 @@ export function migrate(db: DatabaseSync): void {
         CREATE TRIGGER immutable_audit_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'audit is append-only'); END;
         CREATE TRIGGER immutable_audit_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit is append-only'); END;
       `);
-      db.prepare('INSERT INTO schema_migrations VALUES(1,?)').run(Date.now());
+            db.prepare('INSERT INTO schema_migrations VALUES(1,?)').run(Date.now());
+        }
+        if (!db.prepare('SELECT version FROM schema_migrations WHERE version=2').get()) {
+            db.exec(`CREATE TABLE monitor_revisions(
+        id TEXT PRIMARY KEY, monitor_id TEXT NOT NULL REFERENCES monitors(id),
+        data TEXT NOT NULL CHECK(json_valid(data))
+      );
+      CREATE INDEX observation_episode ON observations(json_extract(data,'$.episodeId'), at DESC);`);
+            // V1 stored neither target revisions nor episode links. Never infer them from timestamps.
+            const rows = (table: string) => db.prepare(`SELECT id,data FROM ${table}`).all() as {
+                id: string;
+                data: string;
+            }[];
+            for (const row of rows('monitors')) {
+                const monitor = JSON.parse(row.data) as Monitor;
+                monitor.revision = `rev_${randomUUID()}`;
+                monitor.status = 'unknown';
+                monitor.lastChecked = null;
+                monitor.failureStreak = 0;
+                monitor.successStreak = 0;
+                monitor.pendingFailureId = null;
+                db.prepare('UPDATE monitors SET data=? WHERE id=?').run(JSON.stringify(monitor), row.id);
+                db.prepare('INSERT INTO monitor_revisions VALUES(?,?,?)').run(monitor.revision, monitor.id, JSON.stringify(monitor));
+            }
+            for (const row of rows('observations')) {
+                const observation = JSON.parse(row.data) as Observation;
+                Object.assign(observation, { revision: null, episodeId: null, target: null, provenance: 'legacy-ambiguous' });
+                db.prepare('UPDATE observations SET data=? WHERE id=?').run(JSON.stringify(observation), row.id);
+            }
+            for (const row of rows('incidents')) {
+                const incident = JSON.parse(row.data) as Incident;
+                Object.assign(incident, { revision: null, monitorSnapshot: null, triggeringIds: [], provenance: 'legacy-ambiguous' });
+                if (incident.state !== 'resolved') {
+                    incident.state = 'superseded';
+                    incident.note = 'Legacy evidence ownership is ambiguous. Retained for inspection; new checks start a verified episode.';
+                }
+                db.prepare('UPDATE incidents SET state=?,data=? WHERE id=?').run('resolved', JSON.stringify(incident), row.id);
+            }
+            for (const row of rows('proposals')) {
+                const proposal = JSON.parse(row.data) as Proposal;
+                proposal.snapshot = null;
+                proposal.contextDigest = null;
+                if (proposal.state === 'pending' || proposal.state === 'approved') {
+                    proposal.state = 'invalidated';
+                    proposal.invalidationReason = 'Legacy proposal has no verifiable episode or reviewed evidence snapshot.';
+                }
+                db.prepare('UPDATE proposals SET state=?,data=? WHERE id=?').run(proposal.state, JSON.stringify(proposal), row.id);
+            }
+            db.prepare('INSERT INTO schema_migrations VALUES(2,?)').run(Date.now());
+        }
+        db.exec('COMMIT');
     }
-    db.exec('COMMIT');
-  } catch (error) { db.exec('ROLLBACK'); throw error; }
+    catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+    }
 }

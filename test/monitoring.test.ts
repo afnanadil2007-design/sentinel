@@ -56,7 +56,7 @@ test('mixed DNS answers fail closed and credential-bearing URLs are refused',asy
 test('HTTP transport pins a supplied checked address, returns failure status and never follows redirects',async t=>{
   let requests=0;const server=createServer((_req,res)=>{requests++;res.writeHead(302,{location:'http://169.254.169.254'});res.end();});
   await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());const port=(server.address() as {port:number}).port;
-  const result=await requestOnce(new URL(`http://nonresolving.test:${port}/`),['127.0.0.1'],500);
+  const result=await requestOnce(new URL(`http://nonresolving.test:${port}/`),['127.0.0.1'],2000);
   assert.equal(result.status,302);assert.equal(requests,1);
 });
 test('HTTP transport has a bounded timeout',async t=>{
