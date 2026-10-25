@@ -17,6 +17,9 @@ export class Store {
             chmodSync(path, 0o600);
         migrate(this.db);
     }
+    schemaVersion(): number {
+        return (this.db.prepare('SELECT MAX(version) AS version FROM schema_migrations').get() as { version: number }).version;
+    }
     transaction<T>(fn: () => T): T {
         this.db.exec('BEGIN IMMEDIATE');
         try {

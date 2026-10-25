@@ -34,5 +34,5 @@ values; it is not a universal secret-absence proof. The only allowed private key
 `test/fixtures/tls/leaf.key`, a deliberately public local fixture documented beside
 it. Local DB signing material, databases/WAL, `.env`, `.git`, dependencies and build
 output are excluded. The previously reported unsafe review ZIP is not safe to
-publish and was not reused. No GitHub/Azure contact or external write occurred in
-this pass.
+publish and was not reused. The historical local release pass made no external
+writes; subsequent private GitHub publication and CI are recorded in VERIFICATION.md.

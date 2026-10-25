@@ -1,42 +1,43 @@
 # Private repository handoff
 
-Repository description:
+[afnanadil2007-design/sentinel](https://github.com/afnanadil2007-design/sentinel)
+already exists as a private repository. Use its existing `origin/main`; do not
+repeat repository creation or change visibility as part of this handoff.
 
-> Local-first HTTP/TLS monitoring with incident evidence and atomic human approvals.
+The first hosted run at `e9c1988` failed the browser focus check after backend and
+evaluation passed. `dd3c848` fixed a refresh timing race in the browser harness;
+[run 39582754932 passed](https://github.com/afnanadil2007-design/sentinel/actions/runs/39582754932).
+See [VERIFICATION.md](VERIFICATION.md) and [closeout.json](../evidence/closeout.json)
+for historical and current local results. Inspect Actions for the exact final
+pushed revision before exporting it.
 
-Sanitized release summary:
+The project provides local HTTP/TLS monitoring, incident evidence and one-use
+human approval for acknowledgement. It uses deterministic proposals and local
+demo roles. No production deployment, identity authentication, LLM performance or
+real-world uptime result is claimed. Codex assisted development, as disclosed in
+the README and attribution record.
 
-- Target revisions and incident episodes isolate observations, including both
-  triggering failures, across reconfiguration and recovery.
-- Frozen reviewed evidence, rationale and exact arguments are bound into one-use
-  approvals; ownership and freshness are enforced again at execution.
-- Recovery/removal/supersession invalidates outstanding responses. Legacy v1 data
-  retains explicit ambiguity. Acknowledgement never auto-suggests suppressing checks.
-- Deterministic evaluation refuses only the expected Fault/status/reason; broken
-  fixtures fail. Readable evidence-first UI, mobile queue, keyboard review and
-  effective-width reflow have regression coverage.
-- Local verification: 61 backend tests, 24 deterministic scenarios and 64 browser
-  checks. Exact revision and independent-checkout evidence: VERIFICATION.md.
-- Loopback demo authentication only. No LLM, cloud deployment, production endpoint,
-  hosted CI or real-world accuracy claim. The public TLS fixture key protects no
-  service; local credentials/signing material and databases are excluded from export.
-
-No PRIVATE GitHub push was explicitly authorized in this session. No repository
-was created, no push occurred, and hosted CI was not inspected. Run this only when
-ready to create the private repository (requires the `gh` CLI and its login):
+After committing reviewed changes, pushing normally to the existing private
+`origin/main`, and confirming its hosted checks pass, run:
 
 ```bash
-cd /home/afnan/Downloads/Growth+Jarvis/sentinel
-gh repo create afnanadil2007-design/sentinel --private --source=. --remote=origin --description "Local-first HTTP/TLS monitoring with incident evidence and atomic human approvals." --push
+python3 scripts/release.py --archive
 ```
 
-The command creates a **private** repository and pushes the local commits. It was
-prepared but not executed. If that repository name already exists, inspect it
-before setting a remote; do not change visibility or force-push.
+The tree must be clean. The procedure scans reachable tracked history, exports
+tracked HEAD, and compares every ZIP name and byte against Git. The adjacent
+manifest records the exact revision, file count, size and SHA-256. Archives and
+manifests stay ignored; their revision and checksum are recorded outside the committed tree.
+Keep `sentinel-e9c1988cdd7f.zip` and its manifest accurately labeled as historical.
 
-Create a shareable local archive only with `python3 scripts/release.py --archive`
-after the reviewed tree is clean. The adjacent manifest records its revision,
-file count, SHA-256 and byte-verification result. This archive omits Git history,
-node_modules, build output, databases and local signing material. It includes the
-explicitly documented public TLS private test key. Pattern scanning is not a
-universal guarantee. The earlier user-reported review ZIP must not be published.
+The export excludes Git history, dependencies, build output, databases and local
+signing material. The documented public TLS fixture key is included deliberately.
+Credential-pattern scanning is bounded, not proof of universal secret absence.
+The earlier unsafe review ZIP must not be published.
+
+Before removing the checkout, back up wanted local databases separately using the
+operations guide, and preserve selected ignored verification/design evidence and
+Git history. These are absent from the tracked-source ZIP. Never upload databases,
+signing material, credentials or private raw logs with the source export. For a
+repeatable local demo, choose a new `SENTINEL_DB` path; samples in old databases age
+out and are not refreshed on restart.

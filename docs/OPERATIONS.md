@@ -21,7 +21,7 @@ Restore refuses existing targets or WAL/SHM companions, verifies checksum, SQLit
 
 Disk budget: no runtime npm dependencies, model downloads, Docker images, generated video or marketing media. The development dependency tree was about 41 MB. Runtime database/audit/observation growth is currently unbounded; limit long-running experiments and add retention/quota monitoring before unattended use. Never clean up the user's unrelated caches or source artifacts automatically.
 
-CI is defined for compilation/backend tests, evaluation and a fresh synthetic browser journey. The workflow may download Chromium on its own runner; local installs use Playwright Core without a browser postinstall. The remote workflow has not been triggered in this pass.
+CI is defined for compilation/backend tests, evaluation and a fresh synthetic browser journey. The workflow may download Chromium on its own runner; local installs use Playwright Core without a browser postinstall. Hosted verification passed at `dd3c848`; see [the verification ledger](VERIFICATION.md) for revision-specific results.
 
 ## Upgrading an existing Sentinel database
 
@@ -43,3 +43,6 @@ scans reachable local history and exports tracked HEAD only. It verifies each ZI
 file against its Git blob. Protect database backups separately. The previous
 review ZIP reported to include `.git`, dependencies, SQLite/WAL and signing material
 must not be published; it is neither reused nor certified safe by this pass.
+
+`GET /api/health` reports `schema` from the applied SQLite migrations (currently 2).
+It is storage metadata, not a separately versioned API contract.

@@ -83,3 +83,37 @@ test('historical API exposes the original target and episode evidence; review di
     assert.equal((await f.post(`/api/proposals/${f.proposal.id}/approve`, {}, cookie)).status, 400);
     assert.equal((await f.post(`/api/proposals/${f.proposal.id}/approve`, { reviewDigest: 'wrong' }, cookie)).status, 409);
 });
+
+test('health reports the applied storage schema, not an API version', async t => {
+    const f = await setup(t);
+    const health = await fetch(f.origin + '/api/health');
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { ok: true, schema: 2 });
+    assert.equal(f.store.schemaVersion(), 2);
+});
+
+test('workspace includes only incidents and proposals from the selected mode', async t => {
+    const f = await setup(t);
+    const cookie = await f.login('operator');
+    const workspace = await fetch(f.origin + '/api/workspace?mode=sample', { headers: { cookie } });
+    const sample = await workspace.json() as import('../src/types.js').Workspace;
+    assert.ok(sample.proposals.some(proposal => proposal.id === f.proposal.id));
+    assert.ok(sample.incidents.every(incident => incident.mode === 'sample'));
+    const configured = await fetch(f.origin + '/api/workspace?mode=configured', { headers: { cookie } });
+    const empty = await configured.json() as import('../src/types.js').Workspace;
+    assert.deepEqual(empty.incidents, []);
+    assert.deepEqual(empty.proposals, []);
+});
+
+test('logout ignores similarly named cookies and revokes only the authenticated session', async t => {
+    const f = await setup(t);
+    const cookie = await f.login('operator');
+    const otherCookie = await f.login('operator');
+    const logout = await fetch(f.origin + '/api/session', {
+        method: 'DELETE', headers: { origin: f.origin, 'content-type': 'application/json', cookie: `not_${otherCookie}; ${cookie}` },
+        body: '{}',
+    });
+    assert.equal(logout.status, 200);
+    assert.equal((await fetch(f.origin + '/api/workspace', { headers: { cookie: otherCookie } })).status, 200);
+    assert.equal((await fetch(f.origin + '/api/workspace', { headers: { cookie } })).status, 401);
+});

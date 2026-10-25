@@ -9,6 +9,8 @@ import { Scheduler } from './scheduler.js';
 import { Fault, type Principal, type Monitor, type Incident, type Proposal, type Mode } from './types.js';
 import { object, string, exactKeys } from './schema.js';
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+const sessionToken = (req: IncomingMessage): string | undefined =>
+    /(?:^|;\s*)sentinel_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
 const ASSETS: Record<string, [
     string,
     string
@@ -33,7 +35,7 @@ export function application(store: Store, root: string, scheduler = new Schedule
         until: number;
     }>();
     function authenticated(req: IncomingMessage): Principal {
-        const token = /(?:^|;\s*)sentinel_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
+        const token = sessionToken(req);
         const entry = token ? sessions.get(digest(token)) : undefined;
         if (!entry || entry.expires < Date.now())
             throw new Fault(401, 'Open a local session to continue.');
@@ -69,7 +71,7 @@ export function application(store: Store, root: string, scheduler = new Schedule
                     throw new Fault(403, 'A same-origin JSON request is required.');
             }
             if (url.pathname === '/api/health' && req.method === 'GET') {
-                send(res, 200, { ok: true, schema: 1 });
+                send(res, 200, { ok: true, schema: store.schemaVersion() });
                 return;
             }
             if (url.pathname === '/api/session' && req.method === 'GET') {
@@ -103,7 +105,7 @@ export function application(store: Store, root: string, scheduler = new Schedule
             if (url.pathname.startsWith('/api/')) {
                 const principal = authenticated(req);
                 if (url.pathname === '/api/session' && req.method === 'DELETE') {
-                    const token = /sentinel_session=([a-f0-9]{64})/.exec(req.headers.cookie ?? '')?.[1];
+                    const token = sessionToken(req);
                     if (token)
                         sessions.delete(digest(token));
                     res.setHeader('set-cookie', 'sentinel_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
@@ -112,7 +114,14 @@ export function application(store: Store, root: string, scheduler = new Schedule
                 }
                 const mode: Mode = url.searchParams.get('mode') === 'configured' ? 'configured' : 'sample';
                 if (req.method === 'GET' && url.pathname === '/api/workspace') {
-                    send(res, 200, { mode, monitors: store.list<Monitor>('monitors').filter(m => m.mode === mode), incidents: store.list<Incident>('incidents').filter(i => i.mode === mode), proposals: store.list<Proposal>('proposals').filter(p => store.incident(p.incidentId)?.mode === mode), killSwitch: store.control('kill-switch') === 'true', scheduler: { enabled: true, lastTick: scheduler.lastTick }, session: principal, at: Date.now() });
+                    const incidents = store.list<Incident>('incidents').filter(incident => incident.mode === mode);
+                    const incidentIds = new Set(incidents.map(incident => incident.id));
+                    send(res, 200, {
+                        mode, monitors: store.list<Monitor>('monitors').filter(monitor => monitor.mode === mode),
+                        incidents, proposals: store.list<Proposal>('proposals').filter(proposal => incidentIds.has(proposal.incidentId)),
+                        killSwitch: store.control('kill-switch') === 'true',
+                        scheduler: { enabled: true, lastTick: scheduler.lastTick }, session: principal, at: Date.now(),
+                    });
                     return;
                 }
                 if (req.method === 'GET' && url.pathname === '/api/audit') {

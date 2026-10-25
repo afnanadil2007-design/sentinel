@@ -10,7 +10,7 @@
 - Chromium automation verifies specified effective CSS widths, reduced motion, focus and readable stacked reflow. No CSS zoom is used; effective-width testing is not proof of 200% browser-chrome zoom or text-only enlargement. Physical devices, other browser engines, browser-chrome zoom, screen-reader operation and a complete WCAG audit remain unverified.
 - Computed text contrast was checked for the rendered incident view, not every possible data/state combination. Emulated viewport testing is not a physical touch-device claim.
 - Synthetic TLS fixtures are public test keys copied with attribution. No user credentials, customer records, existing databases or original logs were copied.
-- The CI file is present, but GitHub Actions and clean production deployment were not run remotely.
+- Hosted GitHub Actions passed at `dd3c848` ([run 39582754932](https://github.com/afnanadil2007-design/sentinel/actions/runs/39582754932)); production deployment remains unverified. Current closeout evidence is in [closeout.json](../evidence/closeout.json).
 
 Highest-value next hardening: replace demo role selection with identity-backed local operator authentication before any shared access, then independently review the boundary. Highest-value next evaluation: held-out SQL-grounded scenarios and real-model runs, with failures published separately from deterministic fixture results.
 

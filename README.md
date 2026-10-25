@@ -58,7 +58,9 @@ npm run browser
 
 Browser verification needs installed Chromium. Set `SENTINEL_BROWSER=/path/to/chrome`, or use an existing Playwright Chromium cache. CI's browser-install step runs only on its runner. It is not invoked during ordinary `npm ci`.
 
-Measured local results: **61 backend tests**, **24 deterministic evaluation scenarios**, and **64 browser assertions**. See the [verification ledger](docs/VERIFICATION.md) and machine-readable [evaluation](evidence/evaluation.json) / [browser](evidence/browser.json) results. These synthetic checks are not real-world accuracy, uptime, security certification, or model-performance measurements. The GitHub Actions definition has not run remotely.
+Measured local results: **64 backend tests**, **24 deterministic evaluation scenarios**, and **64 browser assertions**. See the [verification ledger](docs/VERIFICATION.md) and machine-readable [evaluation](evidence/evaluation.json) / [browser](evidence/browser.json) results. These synthetic checks are not real-world accuracy, uptime, security certification, or model-performance measurements.
+
+The private [GitHub repository](https://github.com/afnanadil2007-design/sentinel) exists. The first hosted run at `e9c1988` failed its browser focus check; `dd3c848` fixed a refresh timing race in the test harness, and [run 39582754932 passed](https://github.com/afnanadil2007-design/sentinel/actions/runs/39582754932). The subsequent closeout adds three API regressions; see [current verification provenance](evidence/closeout.json) for local results. Hosted results for each pushed revision are available in Actions.
 
 ## Backup and restore
 

@@ -1,4 +1,20 @@
-# Final correction and release verification
+# Verification ledger
+
+## Current closeout — 25 October 2026
+
+The private repository exists at [afnanadil2007-design/sentinel](https://github.com/afnanadil2007-design/sentinel).
+The first hosted run at `e9c1988` passed backend/evaluation but failed the browser
+focus check. `dd3c848` corrected the harness refresh timing race without changing
+application behavior; [run 39582754932 passed](https://github.com/afnanadil2007-design/sentinel/actions/runs/39582754932).
+A sanitized independent-checkout summary for that revision and the current local
+closeout results are preserved in [closeout.json](../evidence/closeout.json).
+The closeout adds three API tests: storage-schema health metadata, workspace mode
+filtering and cookie-aware logout. Its counts are 64 backend tests, 24 deterministic
+scenarios and 64 browser checks. The final commit is identified by Git history;
+its hosted result is recorded in Actions, and its archive revision/checksum in the
+external release manifest. The evidence records tested source hashes without requiring a self-referential commit hash.
+
+## Historical correction pass — 21 October 2026
 
 Date: 21 October 2026, Asia/Kolkata. All commands ran locally. No GitHub/Azure
 service, production endpoint, LLM or deployment was contacted in this pass.
@@ -6,10 +22,9 @@ service, production endpoint, LLM or deployment was contacted in this pass.
 ## Exact code and runtime
 
 Independent checkout revision: **735e90ae2bdf4916ee64de1623d8280f2c50ce23**.
-This contains all final application, test, browser and release-tool code. The
-closing commit changes documentation and recorded evidence only. The archive
-manifest records the actual final HEAD and verifies every exported byte against
-that tree.
+This was the application/test revision checked during the historical pass below.
+The later `e9c1988` recorded its results; `dd3c848` then changed browser-test timing.
+The existing `sentinel-e9c1988cdd7f.zip` remains an export of `e9c1988`, not current HEAD.
 
 `.nvmrc` is exactly `22.23.2`; commands used the existing
 `/home/afnan/.nvm/versions/node/v22.23.2/bin` on PATH. Actual Node was **22.23.2**,
@@ -35,7 +50,7 @@ runner regressions were observed failing before their corresponding fixes.
 Historical-frontend reproduction uses a current synthetic local API with old client
 assets; it is UI evidence, not a replay of the old backend.
 
-## Final local results
+## Historical local results
 
 | Command from `sentinel/` | Actual result | Record |
 | --- | --- | --- |
@@ -104,8 +119,8 @@ backend/API tests separately exercise actual lifecycle and provenance.
 
 Only Chromium, emulated viewports and selected-view computed contrast were tested.
 Physical devices, other engines, screen readers, complete WCAG conformance,
-soak/load behavior, production authentication, real-model accuracy and hosted CI
-remain unverified. Deterministic evaluation is not a model benchmark.
+soak/load behavior, production authentication and real-model accuracy
+remain unverified. Hosted CI was unverified at this historical point; see current status above. Deterministic evaluation is not a model benchmark.
 
 ## Preservation, archive and handoff
 
@@ -125,11 +140,10 @@ fixture, documented beside it. Pattern scanning is bounded, not universal proof
 that every possible secret is absent. The earlier user-reported unsafe ZIP must
 not be published and was not reused or certified safe.
 
-Sentinel has no configured remote. PRIVATE push authorization was absent, so no
-GitHub write or hosted-CI inspection occurred. Repository description, sanitized
-summary and exact private-creation/push command are in [`RELEASE.md`](RELEASE.md).
+At the end of this historical local pass there was no configured remote or
+authorized push. The private repository and hosted runs were created later.
+Current handoff instructions are in [`RELEASE.md`](RELEASE.md).
 There are no unresolved blockers to the local release. External publication,
 production use and stronger verification listed above remain outside this pass.
 
-Older initial-test/design artifacts remain as dated history. The final counts and
-revision are the explicit records in this ledger and the new clean-checkout report.
+Older initial-test/design artifacts remain as dated history. Revision-specific counts are recorded above and in the linked evidence.

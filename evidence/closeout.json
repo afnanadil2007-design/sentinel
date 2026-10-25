@@ -1,0 +1,133 @@
+{
+  "recordedAtUTC": "2026-10-25T02:03:51.683503+00:00",
+  "baseRevision": "dd3c8489543f0e9ec7743ce3af8614d96e1af1d4",
+  "scope": "Local-first closeout; existing dependencies; synthetic test databases only. No existing ignored database opened. No deployment or model calls.",
+  "runtime": {
+    "node": "22.23.2",
+    "sqlite": "3.51.3"
+  },
+  "localResults": [
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 64,
+      "failed": 0
+    },
+    {
+      "command": "npm run evaluate",
+      "exitCode": 0,
+      "passed": 24,
+      "failed": 0
+    },
+    {
+      "command": "npm run browser",
+      "exitCode": 0,
+      "passed": 64,
+      "unexpectedErrors": []
+    }
+  ],
+  "sourceSha256": {
+    ".github/workflows/checks.yml": "9f7dfdb5825e88589bec82d5b9dcc37b6ff8d1fb28057b57dd85d5c0bc43e153",
+    ".nvmrc": "08062faf0d7a2d22f5d7933c50e975dd1527034275597be7c1b3b9fd2b9d079a",
+    "config/example.json": "371561abf2ab3d5ebb4fb1931b3cb43ade8000266029f89047007db063e46f56",
+    "evaluation/scenarios.json": "4a72ca805eaf0d1daf25564cc80275a749cf603789a65e1f645a7bd1cd38f0ca",
+    "package-lock.json": "13792ed6e80c7bbbf914be4065f7e4d1e54080ec9cd74f6d90cb9deb176da1bc",
+    "package.json": "283a5f3ce80928e45c7b7dce0be626c5aae5f3bb216b37ef65a2a7b92a3d788b",
+    "scripts/backup.ts": "361f372cb3b7cf4fce1779c4c2093791c001ba2b149a47de9f7858caa93faf14",
+    "scripts/browser-baseline.mjs": "db8fbaa2496e9e930677ccafe8d5230a2bbd6584de1fc6f4cd55bde1f8d6fbd1",
+    "scripts/browser.mjs": "d417c5142823568114b18e22f3364609818df57d7d0d7ef1d9c57b72732f7995",
+    "scripts/evaluate.ts": "304849aec3c7e097401195707547a5fc3339b7b5c6887e0c4dd89a42137d96dc",
+    "scripts/release.py": "ca30e5311da3224427bd45b17329c49139ddd148c2ce053caf0df9f98ddb4b90",
+    "scripts/restore.ts": "7366c5f8acba0cfe6fc1b30d0443d78b03eb0df1dd52367693e124309201e4e1",
+    "src/agent.ts": "af39fcb895320073665e312cdd2ca40db1eb2a30718c050576939def516f602b",
+    "src/config.ts": "c8c3019c0f8d89fc2cae63e67789cabc9012bf6c734f80d0a08d27f395ebdb22",
+    "src/context.ts": "0586d6964e9232e4ed1cfa74bdb4f42d19656838431f7296c015b40403225ee8",
+    "src/evidence.ts": "daf67fef43c9a71726603b609444d9f28f6b18d8e1768064401ce4608c63af7b",
+    "src/freshness.ts": "3a3853800201a935a727a13b01c003b8c70bbfa210d7a7c5c6e0996202d988a8",
+    "src/lifecycle.ts": "c8796abbda34598f4295cccd390dce09b558550cb2714e204f27d9cd4b1f37ff",
+    "src/main.ts": "552d39408a234b5e73f2e0abbcf68ebc2f9c0b59d504817aeb675f8bf272bfba",
+    "src/migrations.ts": "c4c2120bf5d687033ce6b35edb3e0ecf8bdede7c4be9cd94b50b06303815e5cd",
+    "src/network.ts": "84b9eb2316fdf2177dd285c64230fc069c5c7517ab57f71d84ab4d6e484ad7bb",
+    "src/policy.ts": "bedb87f1b9cbebbcab10497affccd9e62246172ec04892b16c2bcb66a48d8148",
+    "src/scheduler.ts": "221818e05eeec59ab6e6ab14cd4668d45d87ff72ca505c3adb09688bff57168c",
+    "src/schema.ts": "6002ad3122d32d486995109865fcce738dd1ad8c7c38989e44c8815688f1dce2",
+    "src/seed.ts": "b5f0b09b72e3f6e5dcb7a1c4325c357393e70260b69c40b132058e018611f086",
+    "src/server.ts": "cace69528d34a22eba2322b1aece27810ca038b41ddb8d6c60da54e6c922e776",
+    "src/store.ts": "c63d1d8a345f6698a62dc02e7386d51e8d873679b4081e409fdb73ccd7ef6d90",
+    "src/types.ts": "9662afa20347444f3e2ec7e69120b000e62ca62da91e1ff1b2c92fc16cb19b6c",
+    "src/verification.ts": "b480537f36d75a6dda7eb9943e60fc64c289f14a54bf7d901913424dfce107f3",
+    "test/api.test.ts": "d6bfb6ac12572a26e6405d4b6db373efb5e351fab862d02d15d31d27089a3bde",
+    "test/evaluation.test.ts": "4d5d4638433dfdb5e0da46207f1a81590ff655d873ac6fd3cbc0624ad8de259b",
+    "test/fixtures/tls/README.md": "f55b2ca451f7ce3650a6fa7b60cd4aed0799423e3548ca0b9bec33bbe0dabec0",
+    "test/fixtures/tls/ca.crt": "ebb5bcff51f9c8a19091cf9331cd2da6a256f3814ea90b46b6e3a343c9631294",
+    "test/fixtures/tls/expired.crt": "912a2f6a88448f0edda1c001eb77139b45121fade1d6721c804866840e7ebdf0",
+    "test/fixtures/tls/leaf.key": "2590e90999d21deb105a07d02c7b8541ff01ce3f838aa7f01f323e6a0be7cd54",
+    "test/fixtures/tls/selfsigned.crt": "20187b98de086d079e29b48282bf8496e2b809a395f00be9b428c245caed1b47",
+    "test/fixtures/tls/valid.crt": "bbd78b91213fb28e5bd190660e46fcb04fc412e4bbe349c4382aab45c3f3667f",
+    "test/fixtures/v1-schema.sql": "f61abc87df2d8c5e1c09f3e2998543fc4a784142a237558b2d0019efe1526325",
+    "test/helpers.ts": "12ecaa3095e8dbde5934461c9d8be49d7757bbc4fa8e338baa27a3ca85f1447b",
+    "test/migration.test.ts": "39921151c00d87164a57583bb0cd7a852b37273602ec450e41731ea66d4122cd",
+    "test/monitoring.test.ts": "df8aaa2c90e8659f5c3a7236f1fdc86622e3ea0852375db62a9f1e97273a00dd",
+    "test/policy.test.ts": "66a25f347027598b0b3951d97548c1e69a2ded86c52a44146dab581d404d82a6",
+    "test/race-worker.ts": "25b4722c7a1a586a95896894d2e580027b577b62f0dce5fcc4eac40630fffec1",
+    "test/recovery.test.ts": "37f520b16398f8bcec9e73248cc99f21f37705e7e77c93c4b24f317baf002646",
+    "test/release.test.ts": "79dcc0bd055410c61d1bce8d774b34beda9a20003db2213b374c09a8f4c6258b",
+    "test/tls.test.ts": "659455616fcacdc3c577422b21811f2728748a2fdb521c8a99d7e9df9f7791ae",
+    "test/verification.test.ts": "2de9eb15000bfb8ec507912b9fa9c4c38a73866e3b0891ea4855da3405ac6acf",
+    "tsconfig.json": "16db56c5db3abe738decef016900f9e3fa64186539ea3f754ac72b359ca70ab5",
+    "web/app.ts": "01af6913fd905f1edf4218d0ba701f267b98e4bc5ca751784ca86fee351b4b96",
+    "web/dom.ts": "7bdeac2b62d4985035fed40c9816fce6096b70cb6b02250516a7e6ca1d70c726",
+    "web/favicon.svg": "5b60de2c89f7f35a0ff414a1671bcceafef525525ede1de1cc310abaed35c58c",
+    "web/fonts/OFL.txt": "7ccfd93283a59f486933c6f9775706ce38f5d887083a88ee05f76df184ccd0ca",
+    "web/fonts/mono.woff2": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+    "web/fonts/sans.woff2": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+    "web/fonts/serif.woff2": "cb2c5eee2c0a43ff30d2365407c7bc8b20e3bd90720a4a64102ba0b328022a02",
+    "web/index.html": "fe806dbd842e677895d6a4d512968530ea92f1cb586964f04bb3d940f00b1b9b",
+    "web/styles.css": "7de65dcd2333cb6aa1f9a80d2bfb43a1be1442d03c966e791dba821fb4121672",
+    "web/styles/accessibility.css": "ba3257594ed3660b08e3292a241759a21e9c67d2fb03d186a62b9fec3b9d91db",
+    "web/styles/feedback.css": "a6822de70c9b334ff4e2d63138987cd878bd2f248b8aab8502026c6ed8b93796",
+    "web/styles/foundation.css": "b6f6101d76e05704c57a87c14f81604a9b14a10948d490a3541da33b103b836a",
+    "web/styles/incident.css": "2f9609d68b38bfeb69c294c1ae48632c34926dc2aca54fe0f272b46d07dce75f",
+    "web/styles/navigation.css": "0860016f8721641044e3acb9018fe3dae91b00b4e05a5982a687aae1ab540390",
+    "web/styles/queue.css": "b84e57b908bc59f54acfd21b90845f7c803764f64c8c2dcf25fc055d65dd6277",
+    "web/styles/records.css": "b7bd47bfbae0fd21e354cf09256e517c93124d864aa91778ad15bbd370fdbb72",
+    "web/styles/response.css": "72ccd4bb49d6699c501cfc3e3a273979ec6790cb751a2620d0e02ca8a7d6986c",
+    "web/styles/responsive-small.css": "80f6e6b2c6774733254ac0ab468cf43a4edf25902af054eb91b6f494dc8a4410",
+    "web/styles/responsive-wide.css": "7ca155b87de27330ed68a4ae8afd827754a6b9dcab85297646bc1ecfc8973da9",
+    "web/views.ts": "ff936bfa2e9de72468bf99b73f4a34a992954f705a784ab8b6d5e050b31b3ec9"
+  },
+  "historicalIndependentCheckout": {
+    "revision": "dd3c8489543f0e9ec7743ce3af8614d96e1af1d4",
+    "node": "v22.23.2",
+    "dependencyDirectoryIsSymlink": false,
+    "phaseExitCodes": {
+      "install": 0,
+      "build": 0,
+      "backend": 0,
+      "evaluation": 0,
+      "browser": 0
+    },
+    "counts": {
+      "backend": 61,
+      "evaluation": 24,
+      "browser": 64
+    },
+    "provenance": "Sanitized summary of existing ignored independent-checkout report; not rerun during this closeout."
+  },
+  "historicalHostedRuns": [
+    {
+      "revision": "e9c1988cdd7feeefdaabac3c4ecf14149a2924a1",
+      "runId": 39581247656,
+      "conclusion": "failure",
+      "failedStep": "npm run browser"
+    },
+    {
+      "revision": "dd3c8489543f0e9ec7743ce3af8614d96e1af1d4",
+      "runId": 39582754932,
+      "conclusion": "success",
+      "url": "https://github.com/afnanadil2007-design/sentinel/actions/runs/39582754932"
+    }
+  ],
+  "finalHostedVerification": "Look up the commit containing this record in GitHub Actions; final run occurs after commit/push. Exact archive revision and checksum are in the ignored release manifest.",
+  "limits": "Deterministic fixtures, Chromium emulation and selected contrast checks; no production, model-quality, full accessibility or endurance claim."
+}
