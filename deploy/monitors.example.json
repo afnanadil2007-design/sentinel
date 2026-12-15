@@ -1,0 +1,19 @@
+{
+  "monitors": [
+    {
+      "id": "iana",
+      "name": "IANA example domain",
+      "kind": "http",
+      "target": "https://www.iana.org/domains/reserved",
+      "intervalMs": 60000
+    },
+    {
+      "id": "iana-cert",
+      "name": "IANA certificate",
+      "kind": "tls",
+      "target": "www.iana.org",
+      "intervalMs": 3600000,
+      "warnDays": 14
+    }
+  ]
+}

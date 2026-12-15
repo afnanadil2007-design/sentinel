@@ -1,0 +1,5 @@
+# crontab -e   (every hour; the heartbeat is sent only if the backup command succeeded because of &&)
+SENTINEL_URL=http://127.0.0.1:4318
+SENTINEL_HB_ID=REPLACE-WITH-MONITOR-ID
+SENTINEL_HB_TOKEN_FILE=/home/you/.config/sentinel/hb-token
+0 * * * * /usr/local/bin/my-backup && /path/to/curl-ping.sh >/dev/null 2>&1

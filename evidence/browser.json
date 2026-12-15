@@ -1,7 +1,10 @@
 {
-  "checks": 64,
-  "passed": 64,
+  "checks": 67,
+  "passed": 67,
   "assertions": [
+    "Overview is the landing view and labels sample data as fictional",
+    "Sample overview shows every sample monitor and never invents an availability figure",
+    "Strip cells are described for assistive technology",
     "Synthetic provenance and deterministic engine are visible",
     "Decision prose is at least 14px on desktop",
     "No document overflow at 1440px",
@@ -52,7 +55,7 @@
     "Empty search explains recovery",
     "TLS expiry is inspectable",
     "Rejected response remains visible without execution wording",
-    "Configured monitor view has an honest empty state",
+    "Live monitor view has an honest empty state",
     "Readable stacked evidence and response at effective 720px",
     "Keyboard focus ring is visible at effective 720px",
     "Readable stacked evidence and response at effective 640px",
@@ -107,7 +110,7 @@
   "contrastViolations": [],
   "unexpectedErrors": [],
   "zoomMethod": "No CSS zoom. Effective CSS viewports 720x500 and 640x500 exercise layout widths corresponding to 1440 and 1280 windows at 200%; this is responsive reflow testing, not browser UI zoom or text-only enlargement.",
-  "browser": "151.0.7922.34",
+  "browser": "158.0.8127.107",
   "engine": "Chromium",
   "touch": "Emulated viewports, no physical-device claim",
   "testData": "Fresh synthetic SQLite database; intercepted browser-only copies for unknown, superseded and legacy rendering. Backend/API tests independently verify actual ownership/lifecycle. No external endpoints or models."

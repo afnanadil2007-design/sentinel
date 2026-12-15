@@ -59,6 +59,15 @@ try {
     const screenshot = (name, fullPage = true) => page.screenshot({ path: `evidence/${name}.png`, fullPage });
     await page.goto(base);
     await button('Open operator workspace').click();
+    await page.getByRole('heading', { name: 'Overview', level: 1 }).waitFor();
+    check('Overview is the landing view and labels sample data as fictional',
+        await page.getByText('Fictional sample data.', { exact: false }).first().isVisible() &&
+        await page.locator('.provenance-tag').innerText() === 'Offline · fictional');
+    check('Sample overview shows every sample monitor and never invents an availability figure',
+        await page.locator('.ov-table tbody tr').count() === 4 && (await page.locator('.ov-table td.metric').allInnerTexts()).every(text => !/%/.test(text)));
+    check('Strip cells are described for assistive technology', await page.locator('.ov-table .strip').first().getAttribute('aria-label').then(label => /Last 24 hours/.test(label ?? '')));
+    await screenshot('overview-sample');
+    await button('Incidents').click();
     await button('Review response').waitFor();
     check('Synthetic provenance and deterministic engine are visible',
         await page.getByText('Synthetic sample.', { exact: true }).isVisible() &&
@@ -223,8 +232,8 @@ try {
     check('Rejected response remains visible without execution wording', await page.locator('.approval-footnote').innerText() === 'Rejected · no action executed');
     await page.getByRole('combobox', { name: 'Data source' }).selectOption('configured');
     await button('Monitors').click();
-    await page.getByText('No configured monitors', { exact: true }).waitFor();
-    check('Configured monitor view has an honest empty state', true);
+    await page.getByText('No monitors', { exact: true }).waitFor();
+    check('Live monitor view has an honest empty state', true);
     await screenshot('configured-empty');
     await page.getByRole('combobox', { name: 'Data source' }).selectOption('sample');
     await button('Incidents').click();
@@ -273,6 +282,7 @@ try {
     check('Selected visible text meets computed contrast thresholds', contrast.length === 0);
     await button('End local session').click();
     await button('Explore read-only').click();
+    await button('Incidents').click();
     await page.locator('.incident-sheet h2').waitFor();
     check('Read-only session disables execution control', await button('Stop execution').isDisabled());
     await page.setViewportSize({ width: 390, height: 844 });

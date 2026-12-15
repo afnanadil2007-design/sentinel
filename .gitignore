@@ -14,6 +14,10 @@ evidence/*.png
 !evidence/approval-denied.png
 !evidence/executed-audit.png
 !evidence/figma-board.png
+!evidence/real-overview.png
+!evidence/real-incident.png
+!evidence/real-recovered.png
+!evidence/real-detail.png
 evidence/figma-capture/
 evidence/figma-capture-log.txt
 .impeccable/

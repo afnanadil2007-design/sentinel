@@ -1,19 +1,44 @@
 # Known limits
 
-- Local demonstration sessions enforce issued roles but do not prove identity. Keep this build on loopback; no public production deployment or authentication claim.
-- No real model, provider adapter, learned router or guardrails-off/on model benchmark. The engine is explicitly deterministic. No model quality or injection-resistance percentage is claimed.
-- HTTP and TLS configured checks work. Heartbeat is represented by a labeled sample scenario; authenticated live heartbeat ingestion, public status pages and external alert delivery are not implemented in this slice.
-- The agent suggests acknowledgement only. A trusted internal caller can construct a 5/15-minute schedule-pause proposal, but there is no HTTP/UI manual-pause creation endpoint. There are no restart, deployment, shell, payment, external-publishing or destructive actions. Acknowledgement is not a repair.
-- SQL-backed scheduling is durable with expiring leases, but the larger JARVIS queue/DLQ/circuit breakers, resource governor, Azure cost safety, retention, Terraform and deployment automation were deliberately not imported.
-- No historical-data retention or disk quota enforcement. Observations/audit accumulate. SQLite synchronous work may block under heavy load; no endurance, load or production memory claim exists.
-- Numeric token checks cannot establish full semantic correctness, entity/measurement association or arbitrary prose truth. Contradiction detection is narrow. The pure module is reusable without Kosh; no Kosh code was built or required.
-- Chromium automation verifies specified effective CSS widths, reduced motion, focus and readable stacked reflow. No CSS zoom is used; effective-width testing is not proof of 200% browser-chrome zoom or text-only enlargement. Physical devices, other browser engines, browser-chrome zoom, screen-reader operation and a complete WCAG audit remain unverified.
-- Computed text contrast was checked for the rendered incident view, not every possible data/state combination. Emulated viewport testing is not a physical touch-device claim.
+## Not done or not verified
+
+- Azure deployment was not performed. The CLI session could not see a subscription, so no VM exists, no cost was incurred and nothing was inspected. Scripts and unit files were rehearsed locally only. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- A real Telegram message has not been sent. Delivery, retries, deduplication and failure reporting are tested against a recording transport. A bot token and chat id from the owner are needed, and only the owner can confirm that a message reached a phone.
+- The service has run under a transient systemd user unit on a laptop, including a `SIGKILL` and automatic restart. The shipped system unit has not run on a VM.
+- Uptime figures in the screenshots come from a run of a few minutes. They are not a measure of availability over time.
+- No independent security review, load test, endurance test or production memory measurement exists.
+
+## Product limits
+
+- Sign-in is a username and password with no multi-factor step. Five failed attempts lock an account for five minutes, which also lets anyone who reaches the dashboard lock the owner out briefly. Local mode's role picker proves nothing about identity, so keep local mode on loopback.
+- One process, one SQLite file, one machine. There is no high availability. A monitor on the machine it watches cannot report that the machine is gone, so a second watcher elsewhere is needed for that and is not built.
+- Heartbeats are bearer tokens. Someone holding a token can report success for that one job until it is rotated. Tokens are not bound to a source address.
+- The heartbeat ingress is not exposed beyond the machine by default. Receiving heartbeats from other hosts needs a TLS proxy and one firewall rule, which are not part of the default setup and are untested.
+- A missed heartbeat shows that a signal did not arrive. It does not show why. The incident text says this and Sentinel does not guess a cause.
+- HTTP checks read the status line and discard the body, so a page that answers 200 with wrong content looks healthy. Redirects are not followed and count as failures. There is no multi-step or browser check.
+- Latency is the time of one request from one place. Heartbeat monitors have no latency and show "Not measured".
+- Telegram is the only notification channel. Delivery is at least once, so a rare duplicate is possible. There is no email, SMS, phone call or on-call schedule, and no escalation if nobody reads the message.
+- The agent proposes acknowledgement only. A trusted internal caller can construct a 5 or 15 minute schedule-pause proposal, but no HTTP or UI path creates one. There are no restart, deployment, shell, payment or destructive actions. An acknowledgement is not a repair.
+- Retention removes operational noise after 7 to 365 days (30 by default). The audit log and incident evidence are kept forever and there is no disk quota. SQLite's synchronous work can block under heavy load.
+- While a heartbeat stays overdue it records a failing observation every 30 seconds to 5 minutes (its interval, within those bounds). Those observations belong to the open incident, which retention never prunes, so a monitor left overdue for weeks adds thousands of rows. Archive or fix a dead job rather than leaving its incident open.
+- A monitor limit applies: 50 live monitors, 20 from files. Intervals run from 10 seconds to one day for HTTP and TLS checks.
+- Observations record that a check ran from this machine. DNS answers can differ between places, and a target that is reachable from the VM may not be reachable from a user.
+
+## Evaluation limits
+
+- There is no real model, provider adapter or learned router. The engine is deterministic, so no model quality or injection-resistance figure exists.
+- The 24 evaluation scenarios are synthetic. They test state transitions and refusals, not real-world accuracy.
+- Numeric token checks cannot establish full semantic correctness. Contradiction detection is narrow. The verification module is reusable without Kosh, and no Kosh code was built or required.
+- Browser automation checks effective CSS widths from 320 to 1440 pixels, reduced motion, focus order and computed contrast for the views it renders. It is not a physical-device test, a screen-reader test, a check of browser-chrome zoom or a complete WCAG audit. Contrast was computed for the rendered states, not for every possible data combination.
 - Synthetic TLS fixtures are public test keys copied with attribution. No user credentials, customer records, existing databases or original logs were copied.
-- Hosted GitHub Actions passed at `dd3c848` ([run 39582754932](https://github.com/afnanadil2007-design/sentinel/actions/runs/39582754932)); production deployment remains unverified. Current closeout evidence is in [closeout.json](../evidence/closeout.json).
 
-Highest-value next hardening: replace demo role selection with identity-backed local operator authentication before any shared access, then independently review the boundary. Highest-value next evaluation: held-out SQL-grounded scenarios and real-model runs, with failures published separately from deterministic fixture results.
+## Migration and history
 
-- Version 1 did not record episode/target ownership. Migration preserves ambiguity rather than recovering facts it cannot know; those legacy records cannot ground new responses. Migration was tested on synthetic v1 data, not existing ignored local databases.
-- Stale acknowledgement has no override. A static sample snapshot can age out; use a new database path for a fresh demonstration, preserving existing files.
-- Reachable-history credential pattern scanning is bounded; the old review ZIP must not be published. Only the newly verified tracked-file archive is intended for sharing.
+- Version 1 did not record episode or target ownership. Migration keeps that ambiguity instead of guessing, so legacy records cannot ground a new response. Migrations were tested on synthetic v1 and v2 databases, not on the owner's existing databases.
+- A database from a newer Sentinel is refused. The only way back is a restore of a pre-upgrade backup.
+- Stale acknowledgement has no override. A static sample snapshot ages out. Use a new database path for a fresh demonstration instead of deleting an existing one.
+- Reachable-history credential scanning is bounded and is not proof that no secret exists. The earlier review ZIP must not be published. Only a verified tracked-file archive is meant for sharing.
+
+## Next steps worth taking
+
+Run the deployment once with the owner's subscription, send a real Telegram message and confirm it on a phone, put a second independent watcher outside the VM, then ask for an independent review of the sign-in, heartbeat and egress boundaries.

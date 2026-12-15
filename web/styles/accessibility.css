@@ -316,3 +316,15 @@ dialog p { font-size:14px; }
 .approval-binding code,.approval-binding pre { font-size:13px; }
 .freshness-recovery { margin-block:16px; }
 [hidden] { display:none!important; }
+/* Five navigation items no longer fit beside the wordmark on the narrowest phones: give them their own row. */
+@media(max-width:480px) {
+  .navigation {
+    flex-wrap:wrap;
+    row-gap:10px;
+  }
+  .navigation nav {
+    width:100%;
+    margin-top:0;
+    justify-content:space-between;
+  }
+}

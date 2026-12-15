@@ -11,7 +11,7 @@ export function restoreFile(source: string, target: string): void {
         schema: number;
         sha256: string;
     };
-    if (manifest.format !== 1 || ![1, 2].includes(manifest.schema) || createHash('sha256').update(readFileSync(source)).digest('hex') !== manifest.sha256)
+    if (manifest.format !== 1 || ![1, 2, 3].includes(manifest.schema) || createHash('sha256').update(readFileSync(source)).digest('hex') !== manifest.sha256)
         throw new Error('Backup checksum or format does not match.');
     const db = new DatabaseSync(source, { readOnly: true });
     try {

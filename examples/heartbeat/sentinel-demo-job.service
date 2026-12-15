@@ -1,0 +1,13 @@
+# Example: a systemd service + timer that runs a job and reports success. Copy and adapt; this runs as the invoking user.
+# systemctl --user enable --now sentinel-demo-job.timer
+[Unit]
+Description=Example job that reports to Sentinel
+
+[Service]
+Type=oneshot
+Environment=SENTINEL_URL=http://127.0.0.1:4318
+Environment=SENTINEL_HB_ID=REPLACE-WITH-MONITOR-ID
+Environment=SENTINEL_HB_TOKEN_FILE=%h/.config/sentinel/hb-token
+# Do the real work first. If it fails, systemd stops here and the heartbeat is never sent.
+ExecStart=/usr/bin/true
+ExecStart=%h/sentinel/examples/heartbeat/curl-ping.sh

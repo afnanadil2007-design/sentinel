@@ -11,11 +11,12 @@ See [VERIFICATION.md](VERIFICATION.md) and [closeout.json](../evidence/closeout.
 for historical and current local results. Inspect Actions for the exact final
 pushed revision before exporting it.
 
-The project provides local HTTP/TLS monitoring, incident evidence and one-use
-human approval for acknowledgement. It uses deterministic proposals and local
-demo roles. No production deployment, identity authentication, LLM performance or
-real-world uptime result is claimed. Codex assisted development, as disclosed in
-the README and attribution record.
+The project provides HTTP and TLS monitoring, authenticated heartbeats, a Telegram
+outbox, incident evidence and one-use human approval for acknowledgement, with local
+sample mode and a cloud mode with real sign-in. It uses deterministic proposals. No
+Azure deployment, real Telegram delivery, LLM performance or real-world uptime result
+is claimed; see [DEPLOYMENT.md](DEPLOYMENT.md) and [LIMITATIONS.md](LIMITATIONS.md).
+AI assistance in development is disclosed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 After committing reviewed changes, pushing normally to the existing private
 `origin/main`, and confirming its hosted checks pass, run:

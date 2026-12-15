@@ -17,7 +17,7 @@ export async function backupFile(source: string, target: string): Promise<string
         const schema = (db.prepare('SELECT MAX(version) AS version FROM schema_migrations').get() as {
             version: number;
         }).version;
-        if (![1, 2].includes(schema))
+        if (![1, 2, 3].includes(schema))
             throw new Error('Unsupported source schema.');
         await backup(db, target);
         chmodSync(target, 0o600);

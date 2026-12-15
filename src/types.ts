@@ -1,5 +1,7 @@
 export type Mode = 'sample' | 'configured';
 export type Outcome = 'healthy' | 'failing' | 'unknown';
+/** Who owns a monitor definition. Reconciliation and the UI only ever write what they own. */
+export type Source = 'sample' | 'config' | 'ui';
 export interface Monitor {
     id: string;
     name: string;
@@ -17,6 +19,18 @@ export interface Monitor {
     lastChecked: number | null;
     revision: string;
     pendingFailureId?: string | null;
+    source?: Source;
+    /** Archived monitors keep history but are never scheduled and accept no heartbeats. */
+    archived?: boolean;
+    /** Operator pause: stops scheduling and deadline evaluation until resumed. */
+    paused?: boolean;
+    /** Heartbeat only: allowed lateness after the expected interval. */
+    graceMs?: number;
+    /** Heartbeat deadline basis: creation, resume or revision start. Never the client clock. */
+    activatedAt?: number;
+    lastSignalAt?: number | null;
+    createdAt?: number;
+    updatedAt?: number;
 }
 export interface Observation {
     id: string;
@@ -93,6 +107,46 @@ export interface Principal {
     id: string;
     role: 'operator' | 'viewer';
 }
+export type MonitorState = 'healthy' | 'failing' | 'overdue' | 'unknown' | 'pending' | 'stale' | 'paused' | 'archived';
+export type HealthCell = 'healthy' | 'failing' | 'unknown' | 'none';
+export interface MonitorSummary {
+    id: string;
+    name: string;
+    kind: Monitor['kind'];
+    target: string;
+    source: Source;
+    state: MonitorState;
+    paused: boolean;
+    intervalMs: number;
+    graceMs: number | null;
+    lastChecked: number | null;
+    lastSignalAt: number | null;
+    nextExpectedAt: number | null;
+    lastLatencyMs: number | null;
+    measured24h: number;
+    uptime24h: number | null;
+    strip: HealthCell[];
+    activeIncidentId: string | null;
+    hasCredential: boolean;
+}
+export interface Overview {
+    mode: Mode;
+    at: number;
+    stripStart: number;
+    bucketMs: number;
+    counts: { enabled: number; healthy: number; failing: number; unknown: number; paused: number; archived: number };
+    incidents: { active: number; pendingReviews: number };
+    worker: { state: 'ok' | 'stale' | 'starting'; lastTick: number | null; startedAt: number };
+    notifications: NotificationSummary;
+    monitors: MonitorSummary[];
+}
+export interface NotificationSummary {
+    channel: 'telegram';
+    state: 'not-configured' | 'enabled' | 'disabled';
+    pending: number;
+    failed: number;
+    lastSentAt: number | null;
+}
 export interface Workspace {
     mode: Mode;
     monitors: Monitor[];
@@ -115,6 +169,6 @@ export interface IncidentDetail {
     audit: AuditEntry[];
 }
 export class Fault extends Error {
-    constructor(public status: number, message: string) { super(message); this.name = 'Fault'; }
+    constructor(public status: number, message: string, public details?: unknown) { super(message); this.name = 'Fault'; }
 }
 export const id = (prefix: string) => `${prefix}_${crypto.randomUUID()}`;

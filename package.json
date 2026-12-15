@@ -5,8 +5,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json", "start": "node build/src/main.js",
     "dev": "npm run build && npm start", "test": "npm run build && node --test build/test/*.test.js",
-    "evaluate": "npm run build && node build/scripts/evaluate.js", "browser": "node scripts/browser.mjs",
-    "backup": "node build/scripts/backup.js", "restore": "node build/scripts/restore.js"
+    "evaluate": "npm run build && node build/scripts/evaluate.js", "browser": "node scripts/browser.mjs && node scripts/browser-live.mjs",
+    "backup": "node build/scripts/backup.js", "restore": "node build/scripts/restore.js",
+    "auth": "node build/scripts/auth.js"
   },
   "dependencies": {},
   "devDependencies": {"@types/node": "^22.0.0", "typescript": "^5.9.0", "playwright-core": "^1.58.0"}

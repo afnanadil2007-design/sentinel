@@ -2,54 +2,64 @@ import type { Workspace, IncidentDetail, Proposal, AuditEntry, Incident, Monitor
 import { activeIncident } from '../src/types.js';
 import { evidenceReadiness } from '../src/freshness.js';
 import { esc, icon, badge, ago, stamp, fullDate, statusLabel } from './dom.js';
-export function shell(workspace: Workspace, selected: string, view: string): string {
+export type Deployment = 'local' | 'cloud';
+export const VIEW_TITLE: Record<string, [string, string]> = {
+    overview: ['Overview', 'What is running, what is not, and how we know.'],
+    incidents: ['Incident workspace', 'Understand what happened. Decide what happens next.'],
+    monitors: ['Monitors', 'Known endpoints and jobs, bounded checks, durable observations.'],
+    notifications: ['Notifications', 'Where alerts go and whether they arrived.'],
+    activity: ['Audit log', 'A durable record of observations, decisions and execution.'],
+};
+export function shell(workspace: Workspace, selected: string, view: string, deployment: Deployment = 'local', user = ''): string {
+    const cloud = deployment === 'cloud';
+    const [title, subtitle] = VIEW_TITLE[view] ?? VIEW_TITLE.overview!;
     const pending = workspace.proposals.filter(p => p.state === 'pending').length;
     const active = workspace.incidents.filter(i => activeIncident(i)).length;
     return `<aside class="navigation">
   <a href="#" class="brand" aria-label="Sentinel home">${icon('pulse')}<span>Sentinel<span class="brand-caption">Operations, with evidence.</span>
   </span>
   </a>
-  <nav aria-label="Main navigation">${[['incidents', 'inbox', 'Incidents'], ['monitors', 'monitor', 'Monitors'], ['activity', 'history', 'Audit log']].map(([id, name, label]) => `<button class="nav-item ${view === id ? 'active' : ''}" data-view="${id}" aria-label="${label}" title="${label}" ${view === id ? 'aria-current="page"' : ''}>${icon(name ?? 'pulse')}<span>${label}</span>${id === 'incidents' ? `<span class="nav-count">${active}</span>` : ''}</button>`).join('')}</nav>
+  <nav aria-label="Main navigation">${[['overview', 'pulse', 'Overview'], ['incidents', 'inbox', 'Incidents'], ['monitors', 'monitor', 'Monitors'], ['notifications', 'bell', 'Notifications'], ['activity', 'history', 'Audit log']].map(([id, name, label]) => `<button class="nav-item ${view === id ? 'active' : ''}" data-view="${id}" aria-label="${label}" title="${label}" ${view === id ? 'aria-current="page"' : ''}>${icon(name ?? 'pulse')}<span>${label}</span>${id === 'incidents' ? `<span class="nav-count">${active}</span>` : ''}</button>`).join('')}</nav>
   <div class="rail-note">${icon('shield')}<strong>Human in the loop</strong>
   <p>Observe. Verify.<br>Approve deliberately.</p>
-  <span class="version">Local build · v0.1</span>
+  <span class="version">${cloud ? 'Cloud deployment' : 'Local build'} · v0.2</span>
   </div>
   </aside>
   <div class="application">
   <header class="topbar">
-  <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong>${view === 'incidents' ? 'Incidents' : view === 'monitors' ? 'Monitors' : 'Audit log'}</strong>
+  <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong>${esc(title)}</strong>
   </div>
   <div class="top-actions">
-  <label class="mode-switch">
+  ${cloud ? '' : `<label class="mode-switch">
   <span class="sr-only">Data source</span>
   <select id="mode">
-  <option value="sample" ${workspace.mode === 'sample' ? 'selected' : ''}>Sample workspace</option>
-  <option value="configured" ${workspace.mode === 'configured' ? 'selected' : ''}>Configured checks</option>
+  <option value="sample" ${workspace.mode === 'sample' ? 'selected' : ''}>Sample (synthetic)</option>
+  <option value="configured" ${workspace.mode === 'configured' ? 'selected' : ''}>Live monitoring</option>
   </select>
-  </label>
+  </label>`}
   <button class="icon-button" data-action="refresh" aria-label="Refresh workspace">${icon('refresh')}</button>
-  <button class="session-button" data-action="signout" aria-label="End local session" title="Sign out of this local session">
-  <span class="avatar">${workspace.session.role === 'operator' ? 'OP' : 'RO'}</span>
-  <span>Local ${workspace.session.role}</span>
+  <button class="session-button" data-action="signout" aria-label="${cloud ? `Sign out ${esc(user)}` : 'End local session'}" title="${cloud ? 'Sign out' : 'Sign out of this local session'}">
+  <span class="avatar">${esc((cloud ? user : workspace.session.role).slice(0, 2).toUpperCase())}</span>
+  <span>${cloud ? `${esc(user)} · ${workspace.session.role}` : `Local ${workspace.session.role}`}</span>
   </button>
   </div>
   </header>
-  <div class="provenance-banner">${icon(workspace.mode === 'sample' ? 'book' : 'shield')}<span>${workspace.mode === 'sample' ? '<strong>Synthetic sample.</strong> Explore the approval flow. These monitors never contact a service.' : '<strong>Configured checks.</strong> Observations come from your explicitly configured endpoints.'}</span>
-  <span class="provenance-tag">${workspace.mode === 'sample' ? 'Offline · no model' : 'Local monitoring'}</span>
+  <div class="provenance-banner">${icon(workspace.mode === 'sample' ? 'book' : 'shield')}<span>${workspace.mode === 'sample' ? '<strong>Synthetic sample.</strong> Fictional data to explore the approval flow. These monitors never contact a service.' : '<strong>Live monitoring.</strong> Every state comes from a recorded check or heartbeat. Nothing is shown healthy until it is measured.'}</span>
+  <span class="provenance-tag">${workspace.mode === 'sample' ? 'Offline · fictional' : cloud ? 'Cloud · live' : 'Local · live'}</span>
   </div>
   <div class="page-heading">
   <div>
-  <h1>${view === 'incidents' ? 'Incident workspace' : view === 'monitors' ? 'Service monitors' : 'Audit log'}</h1>
-  <p>${view === 'incidents' ? 'Understand what happened. Decide what happens next.' : view === 'monitors' ? 'Known endpoints, bounded checks, durable observations.' : 'A durable record of observations, decisions and execution.'}</p>
+  <h1 id="page-title" tabindex="-1">${esc(title)}</h1>
+  <p>${esc(subtitle)}</p>
   </div>
   <div class="execution-control">
   <span class="control-status ${workspace.killSwitch ? 'stopped' : ''}">
   <span class="status-dot">
-  </span>${workspace.killSwitch ? 'Execution stopped' : 'Approval required'}</span>
-  <button class="button small ${workspace.killSwitch ? 'secondary' : 'quiet'}" data-action="kill" ${workspace.session.role === 'viewer' ? 'disabled' : ''}>${icon(workspace.killSwitch ? 'shield' : 'stop')}${workspace.killSwitch ? 'Restore execution' : 'Stop execution'}</button>
+  </span>${workspace.killSwitch ? 'Response execution stopped' : 'Response needs approval'}</span>
+  <button class="button small ${workspace.killSwitch ? 'secondary' : 'quiet'}" data-action="kill" title="Blocks response execution. Monitoring and alerts keep running." ${workspace.session.role === 'viewer' ? 'disabled' : ''}>${icon(workspace.killSwitch ? 'shield' : 'stop')}${workspace.killSwitch ? 'Restore execution' : 'Stop execution'}</button>
   </div>
   </div>
-  ${workspace.killSwitch ? '<div class="kill-banner" role="alert">Execution is stopped. Checks continue to run. Release the kill switch before approving a response.</div>' : ''}
+  ${workspace.killSwitch ? '<div class="kill-banner" role="alert">Response execution is stopped. Checks and alerts continue. Release the kill switch before approving a response.</div>' : ''}
   <main id="workspace" tabindex="-1">${view === 'incidents' ? `<div class="workspace-layout">
   <section class="incident-queue" aria-label="Incident queue">
   <div class="queue-heading">
@@ -73,10 +83,10 @@ export function shell(workspace: Workspace, selected: string, view: string): str
   <p>Choose an incident to inspect its evidence.</p>
   </div>
   </section>
-  </div>` : view === 'monitors' ? monitors(workspace) : '<section class="audit-sheet" id="audit-list"><p role="status">Loading audit history…</p></section>'}</main>
+  </div>` : view === 'activity' ? '<section class="audit-sheet" id="audit-list"><p role="status">Loading audit history…</p></section>' : `<div id="live-region" class="live-region"><p role="status">Loading…</p></div>`}</main>
   <footer class="page-footer">
   <span>${icon('shield')}Evidence before execution</span>
-  <span>SQLite-backed · local session · no production access</span>
+  <span>${cloud ? 'SQLite-backed · private dashboard · signed-in session' : 'SQLite-backed · local session · no production access'}</span>
   </footer>
   </div>`;
 }
@@ -85,7 +95,7 @@ export function incidentList(workspace: Workspace, selected: string, query = '',
     if (!incidents.length)
         return `<div class="queue-empty">
   <h3>${query ? 'No matches' : 'No active incidents'}</h3>
-  <p>${query ? 'Try a service name or clear your search.' : workspace.mode === 'sample' ? 'All sample incidents are resolved.' : 'Configure HTTP or TLS targets to begin collecting observations.'}</p>
+  <p>${query ? 'Try a service name or clear your search.' : workspace.mode === 'sample' ? 'All sample incidents are resolved.' : workspace.monitors.some(m => m.enabled) ? 'Monitors are running. An incident opens after repeated failed checks or a missed heartbeat.' : 'Add a monitor to begin collecting observations.'}</p>
   </div>`;
     return incidents.map(i => `<button class="incident-item ${i.id === selected ? 'selected' : ''}" data-incident="${esc(i.id)}" aria-pressed="${i.id === selected}">
   <span class="queue-meta">
@@ -115,7 +125,7 @@ export function detail(data: IncidentDetail, workspace: Workspace, tab = 'eviden
   <div class="incident-meta">
   <span class="severity ${incident.severity.toLowerCase()}">${incident.severity} ${incident.severity === 'P1' ? 'High priority' : 'Attention'}</span>
   <span class="incident-ref">${esc((monitor?.kind ?? 'unknown').toUpperCase())} check</span>
-  <span class="sample-label">${incident.mode === 'sample' ? 'Sample incident' : 'Configured observation'}</span>
+  <span class="sample-label">${incident.mode === 'sample' ? 'Sample incident' : 'Live observation'}</span>
   </div>
   <h2>${esc(incident.title)}</h2>
   <div class="incident-subline">${badge(incident.state)}<span>${esc(monitor?.name ?? 'Historical monitor')}</span>
@@ -135,7 +145,7 @@ export function detail(data: IncidentDetail, workspace: Workspace, tab = 'eviden
   <div class="evidence-column" id="source-evidence" tabindex="-1">
   <div class="section-heading">
   <h3>What we know</h3>
-  <span>${observations.length} observations</span>
+  <span>${observations.length} ${observations.length === 1 ? 'observation' : 'observations'}</span>
   </div>
   <dl class="fact-grid">
   <div>
@@ -188,7 +198,7 @@ function evidenceRows(data: IncidentDetail): string {
         : observation.statusCode ? `HTTP ${observation.statusCode}`
             : observation.daysRemaining !== null ? `TLS · ${observation.daysRemaining} days remaining`
                 : observation.outcome === 'healthy' ? 'Heartbeat received' : 'Heartbeat missing')}</strong>
-          <small>${esc(stamp(observation.at))} · ${observation.mode === 'sample' ? 'Synthetic fixture' : 'Configured probe'}</small>
+          <small>${esc(stamp(observation.at))} · ${observation.mode === 'sample' ? 'Synthetic fixture' : 'Live check'}</small>
         </span>
         ${badge(observation.outcome)}${icon('chevron')}
       </summary>
@@ -294,40 +304,23 @@ function timeline(data: IncidentDetail): string {
   </div>
   </li>`).join('')}</ol>`;
 }
-function monitors(workspace: Workspace): string {
-    if (!workspace.monitors.length)
-        return '<section class="empty-state audit-sheet"><span class="empty-icon">' + icon('monitor') + '</span><h2>No configured monitors</h2><p>Add explicit HTTP or TLS targets to a configuration file, then start Sentinel with SENTINEL_CONFIG. Sample monitors stay separate.</p><code>SENTINEL_CONFIG=./config/local.json npm start</code></section>';
-    return `<section class="monitor-sheet">
-  <div class="section-heading">
-  <h2>${workspace.monitors.length} defined services</h2>
-  <span>${workspace.mode === 'sample' ? 'Synthetic fixtures · no requests' : 'Checks run on a durable schedule'}</span>
+export function login(deployment: Deployment = 'local', error = ''): string {
+    if (deployment === 'cloud')
+        return `<main class="login">
+  <div class="login-brand">${icon('pulse')}Sentinel</div>
+  <div class="login-content">
+  <span class="login-seal">${icon('lock')}</span>
+  <h1>Sign in to<br>Sentinel.</h1>
+  <p>Private monitoring dashboard. Access is limited to named accounts.</p>
+  <form id="login-form" class="local-access login-form" method="post" action="#" novalidate>
+  <div class="field"><label for="login-user">Username</label><input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40"></div>
+  <div class="field"><label for="login-pass">Password</label><input id="login-pass" name="password" type="password" autocomplete="current-password" required maxlength="256"></div>
+  <p id="login-error" class="form-error" role="alert">${esc(error)}</p>
+  <button class="button primary full" type="submit" data-key="signin">Sign in ${icon('arrow')}</button>
+  </form>
+  <small>Evidence-bound approvals · every action is recorded</small>
   </div>
-  <div class="monitor-table">
-  <table>
-  <thead>
-  <tr>
-  <th>Service</th>
-  <th>Check</th>
-  <th>Observed state</th>
-  <th>Last observation</th>
-  </tr>
-  </thead>
-  <tbody>${workspace.monitors.map(m => `<tr>
-  <td>
-  <strong>${esc(m.name)}</strong>
-  <span class="table-target">${esc(m.target)}</span>
-  </td>
-  <td>
-  <span class="check-type">${m.kind.toUpperCase()}</span>
-  </td>
-  <td>${m.enabled !== false ? badge(m.status) : '<span class="badge unknown">Disabled by configuration</span>'}${m.pausedUntil > Date.now() ? '<small>Paused until ' + stamp(m.pausedUntil) + '</small>' : ''}</td>
-  <td>${esc(ago(m.lastChecked))}</td>
-  </tr>`).join('')}</tbody>
-  </table>
-  </div>
-  </section>`;
-}
-export function login(): string {
+  </main>`;
     return `<main class="login">
   <div class="login-brand">${icon('pulse')}Sentinel</div>
   <div class="login-content">
@@ -336,7 +329,7 @@ export function login(): string {
   <p>Inspect an incident, trace its evidence and approve exactly what happens next.</p>
   <div class="local-access">
   <strong>Open a local demonstration session</strong>
-  <p>No production credentials. Sample incidents are synthetic. This role selector is for a loopback-only demo.</p>
+  <p>No production credentials. Sample incidents are synthetic. This role selector exists only in a loopback-only local demo and is not available in a cloud deployment.</p>
   <button class="button primary full" data-action="login" data-role="operator">Open operator workspace ${icon('arrow')}</button>
   <button class="button secondary full" data-action="login" data-role="viewer">Explore read-only</button>
   </div>

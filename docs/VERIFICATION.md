@@ -1,6 +1,50 @@
 # Verification ledger
 
-## Current closeout — 25 October 2026
+## Release verification: 15 December 2026
+
+Base revision `70eafad`. Date and time zone: 15 December 2026, Asia/Kolkata. The results below were produced on the working tree that became the release commit, so the commit hash is not repeated here. Git history identifies it and GitHub Actions records its hosted run. Machine-readable results are in [final-20261215.json](../evidence/final-20261215.json), and the browser suites write [browser.json](../evidence/browser.json) and [browser-live.json](../evidence/browser-live.json).
+
+Environment: Node 22.23.2, npm 10.9.8, SQLite 3.51.3, Chrome 158.0.8127.107, Linux Mint (kernel 7.0.0-44-generic), systemd 255.
+
+### Commands and results
+
+| Check | Command | Result |
+|---|---|---|
+| Strict typecheck | `npx tsc -p tsconfig.json --noEmit` | Pass |
+| Backend tests | `npm test` | 150 of 150 pass in 28 s (64 before this work) |
+| Evaluation | `npm run evaluate` | 24 of 24 scenarios |
+| Browser, original journey and sample Overview | `npm run browser` (first script) | 67 assertions, no unexpected console errors (64 before) |
+| Browser, live monitoring journey | `npm run browser` (second script) | 59 assertions, three provoked console errors expected and nothing else |
+| Dependencies | `npm audit` | 0 vulnerabilities (no runtime dependencies) |
+| Whitespace | `git diff --check` | Clean |
+| Secret scan | pattern scan of 162 candidate files and all 12 commits of history | Only `test/fixtures/tls/leaf.key`, the documented public TLS test fixture |
+
+The scripted browser suites use an injected clock, a scripted probe and a recording notifier. They show that behavior and refusals are as designed and say nothing about real uptime. The unit and process tests include a real server started with a scrubbed environment, real heartbeats over HTTP, the shell and Python and Node senders, the backup script, and the install and rollback scripts run in a scratch root.
+
+### Gates
+
+| Gate | State | Evidence and limits |
+|---|---|---|
+| G0 Scope integrity | Pass | All work in the Sentinel repository (`main`, base `70eafad`, remote `afnanadil2007-design/sentinel`, private). No command targeted RegDelta or Kosh and every command used an explicit Sentinel path. This is established by how the commands were scoped. Those projects were not read to prove it. The owner databases in `data/` were not opened, and their modification times predate this session. |
+| G1 Legacy and Azure | Partial, owner action | Local: eight JARVIS Compose containers stopped with restart disabled, volumes and image kept. Cloud: four routines disabled and seven scheduled workflows of the private Growth Engine repository disabled, nothing deleted, rollback commands kept in the owner's private notes. Azure: unverified. The CLI showed a cached subscription that returned `SubscriptionNotFound`, so credit, expiry, cost, any existing VM and its power state are unknown. |
+| G2 Core regression | Pass | The original 64 backend tests, 24 scenarios and 64 browser assertions all still run and pass, inside the larger totals. Intentional changes: health now reports schema 3, Overview is now the landing view in both modes, "Configured observation" became "Live observation", and the browser script clicks the Incidents tab. |
+| G3 Monitor management and Overview | Pass | Create, edit, pause, resume, archive and take over, with ownership rules, persistence, empty and unknown semantics, viewer refusal. Tests in `test/monitors.test.ts`, `test/overview.test.ts`, `scripts/browser-live.mjs`. Screenshots in `evidence/`. |
+| G4 Heartbeats | Pass for VM-local transport | Real route, authenticated senders, miss, recovery, replay, rotation, revocation and restart persistence, tested and also observed in a real run (incident opened at 14:45:00 IST after a deliberate stop, closed on the next signal). Transport was loopback on one machine. Private off-host and public HTTPS were not tested. |
+| G5 Notifications | Partial, owner action | Outbox, ordering, deduplication, backoff, expiry, failure visibility and secret handling pass against a recording transport and against the real `TelegramNotifier` with an injected fetch. No real Telegram message was sent, since no bot token or chat id was supplied. Phone receipt is not verified. |
+| G6 Cloud | Blocked, owner action | No VM was created. Rehearsed instead: install, upgrade, rollback and rollback with database restore in a scratch root; `systemd-analyze verify` passes on the units and `systemd-analyze security` scores the service 1.3 (OK) offline; a transient systemd user unit survived `SIGKILL` and restarted in under eight seconds with its database intact. Boot and reboot behavior, external negative access tests, live cycles on a VM and the laptop-off run are pending. |
+| G7 Security and recovery | Pass, self-review | A scoped self-review used the `security-review` and `code-review` skills over the changed files. It found and fixed: a bearer token placed in curl's arguments (four places), a heartbeat ingress that accepted a specific public bind address, wrong lockout documentation, an unvalidated release name, a failed heartbeat turning a good backup into a failed unit, and a valid heartbeat after a backward clock step being filed as historical so the incident stayed open (reproduced by a failing test first, then fixed). Negative tests cover authentication, the SSRF policy including probe time, approval replay and the refusal of unsafe binds, proxies and loose secret files. `npm audit` is clean. Backup and restore were exercised on a live database through a systemd oneshot. This was not an independent review. |
+| G8 Documentation | Pass | README with a real screenshot, [DEPLOYMENT](DEPLOYMENT.md), [OPERATIONS](OPERATIONS.md), [SECURITY](SECURITY.md), [LIMITATIONS](LIMITATIONS.md), [ARCHITECTURE](ARCHITECTURE.md), [DEMO](DEMO.md) and this ledger. Every relative link resolves. The private interview context is kept outside the repository. |
+| G9 Publication | See Git and Actions | The commit, its remote match and its hosted run are recorded by Git and GitHub, not repeated here. |
+
+### Real run on a laptop
+
+A cloud-mode server with the real clock ran as a transient systemd user unit, watching `example.org`, `www.iana.org` and its certificate, and a demo heartbeat job. HTTP checks returned 200 in roughly 140 to 180 ms and the certificate had 33 days left. Killing the server with `SIGKILL` led to an automatic restart, schema 3 and `PRAGMA integrity_check` returning `ok`. Stopping the demo job at 14:43:35 IST produced a heartbeat incident at 14:45:00, and restarting the job resolved it on its first signal. The red cell in `evidence/real-overview.png` is that event. The run lasted minutes and demonstrates behavior. It does not demonstrate availability over time. Screenshot review found and fixed four wording defects: "1 checks", "1 observations", "Configured observation" on a UI-created monitor, and an empty-state hint that told the user to configure monitors that already existed.
+
+### Not verified
+
+The Azure subscription, credit and cost. Deployment to a VM and its reboot behavior. Real Telegram delivery and phone receipt. A laptop-off run. Heartbeats from another host or over public HTTPS. An independent security review. Physical devices, other browsers, screen readers and a full WCAG audit. Behavior under load or over days.
+
+## Earlier closeout: 25 October 2026
 
 The private repository exists at [afnanadil2007-design/sentinel](https://github.com/afnanadil2007-design/sentinel).
 The first hosted run at `e9c1988` passed backend/evaluation but failed the browser
@@ -27,7 +71,7 @@ The later `e9c1988` recorded its results; `dd3c848` then changed browser-test ti
 The existing `sentinel-e9c1988cdd7f.zip` remains an export of `e9c1988`, not current HEAD.
 
 `.nvmrc` is exactly `22.23.2`; commands used the existing
-`/home/afnan/.nvm/versions/node/v22.23.2/bin` on PATH. Actual Node was **22.23.2**,
+`~/.nvm/versions/node/v22.23.2/bin` on PATH. Actual Node was **22.23.2**,
 npm **10.9.8**, bundled SQLite **3.51.3**, installed Chromium
 **151.0.7922.34**. Version equality was checked explicitly. `node:sqlite` emitted
 its experimental warning; it was recorded and not treated as a failure.

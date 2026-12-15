@@ -88,8 +88,8 @@ test('health reports the applied storage schema, not an API version', async t =>
     const f = await setup(t);
     const health = await fetch(f.origin + '/api/health');
     assert.equal(health.status, 200);
-    assert.deepEqual(await health.json(), { ok: true, schema: 2 });
-    assert.equal(f.store.schemaVersion(), 2);
+    assert.deepEqual(await health.json(), { ok: true, schema: 3 });
+    assert.equal(f.store.schemaVersion(), 3);
 });
 
 test('workspace includes only incidents and proposals from the selected mode', async t => {
