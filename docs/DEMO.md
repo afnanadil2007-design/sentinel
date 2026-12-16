@@ -52,7 +52,7 @@ Safety boundaries. Show Stop execution: it blocks responses while monitoring con
 
 Backups. Run `deploy/backup-run.sh` with `SENTINEL_DB` set and a scratch `SENTINEL_BACKUP_DIR`, then list the directory: an `hourly-<time>.db` and its `.json` checksum. Run `npm run restore` into a new path and open the copy. The script sends its heartbeat only after the backup exists.
 
-Cloud status. This part needs the VM and is an owner step. Run `ssh <user>@<vm-address> systemctl status sentinel sentinel-backup.timer` and `journalctl -u sentinel -n 20 --no-pager`, then open the dashboard through the tunnel. Do not claim it until it has been run.
+Cloud status. With the VM running, run `ssh <user>@<vm-address> systemctl status sentinel sentinel-backup.timer` and `journalctl -u sentinel -n 20 --no-pager`, then open the dashboard through the tunnel described in [DEPLOYMENT.md](DEPLOYMENT.md#reach-the-dashboard). Keep the VM's address out of the recording. Over a tunnel to a distant region, wait for each screen to finish loading before the next click.
 
 ## Owner acceptance to combine with the recording
 

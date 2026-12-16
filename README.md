@@ -15,9 +15,9 @@ The screenshot is a real run on a laptop. It uses the real clock, real requests 
 | Incident workspace, approvals, kill switch, audit | Working and tested. |
 | Overview, monitor management in the UI, heartbeats | Working and tested, including a real missed heartbeat that opened and closed an incident. |
 | Real sign-in (cloud mode) | Working and tested. |
-| systemd unit, installer, rollback, hourly backup | Written and rehearsed in a scratch directory. Unit files pass `systemd-analyze verify`. Not yet run on a VM. |
-| Azure deployment | Not done. The CLI session could not see a subscription, so nothing was created. [Deployment guide](docs/DEPLOYMENT.md). |
-| Telegram alerts | Implemented and tested against a recording transport. No real message has been sent yet, because no bot token was supplied. |
+| systemd unit, installer, hourly backup | Running on a VM. Checked there on 16 December 2026: the service came back by itself after a killed process and after a reboot, and a backup restored cleanly. |
+| Azure deployment | One small Ubuntu 24.04 VM, with the dashboard reachable only through an SSH tunnel. [Deployment guide](docs/DEPLOYMENT.md). |
+| Telegram alerts | Implemented and tested against a recording transport. No real message has been sent yet. |
 | Phone receipt of an alert, laptop-off run | Not verified. Only the owner can confirm these. |
 
 ## One example from start to finish
@@ -46,7 +46,7 @@ sequenceDiagram
 
 Sentinel did not restart the job and it could not have. The incident says that a signal did not arrive, which is evidence of silence and not a diagnosis. The operator saw the last healthy time, the missing deadline and what is unknown, then approved a response that is limited to marking the incident acknowledged. The approval worked once, expired after five minutes and was tied to that evidence and that session. The incident closed only when the job sent a valid signal.
 
-An HTTP or TLS check follows the same path with a different trigger. A scheduler requests a public URL or reads its certificate, records an observation, and two failing results in a row open an incident. Two healthy results close it. A TLS check warns 14 days before expiry and reports an untrusted certificate separately from an expiring one. A check Sentinel could not complete is recorded as unknown, a state of its own that never counts as healthy.
+An HTTP or TLS check follows the same path with a different trigger. A scheduler requests a public URL or reads its certificate, records an observation, and two failing results in a row open an incident. Two healthy results close it. A TLS check warns 14 days before expiry by default and reports an untrusted certificate separately from an expiring one. A check Sentinel could not complete is recorded as unknown, a state of its own that never counts as healthy.
 
 ## The terms, briefly
 
@@ -121,7 +121,7 @@ Restore verifies the checksum, SQLite's integrity check and the schema, and refu
 
 ## Deploying and reaching it
 
-The plan is one small Linux VM under systemd, with a dedicated non-root user, settings in `/etc/sentinel`, secrets in separate 0400 files, the database on durable disk and the dashboard on loopback only. You reach it through `ssh -N -L 4317:127.0.0.1:4317 <user>@<vm-address>`. The firewall allows SSH from the owner's address and nothing else. Nothing is public, and the heartbeat ingress serves only `POST /hb/<id>`. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has the commands. `deploy/install.sh` and `deploy/rollback.sh` print their plan unless given `--apply`, never delete a release, database or backup, and were exercised in a scratch directory including a rollback that restores the pre-deploy database. Nothing has been created in Azure, so what the subscription's credit is and what any older VM costs are both unverified.
+Sentinel runs on one small Linux VM under systemd, with a dedicated non-root user, settings in `/etc/sentinel`, secrets in separate 0400 files, the database on durable disk and the dashboard on loopback only. You reach it through `ssh -N -L 4317:127.0.0.1:4317 <user>@<vm-address>`. The firewall allows SSH from the owner's address and nothing else. Nothing is public, and the heartbeat ingress serves only `POST /hb/<id>`. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has the commands. `deploy/install.sh` and `deploy/rollback.sh` print their plan unless given `--apply` and never delete a release, database or backup. The installer has been run on the VM for a first install and for upgrades. A rollback, including one that restores the pre-deploy database, has been applied only in a scratch directory.
 
 ## Why it is built this way
 
@@ -143,7 +143,7 @@ npm run evaluate       # deterministic scenarios
 SENTINEL_BROWSER=/usr/bin/google-chrome npm run browser
 ```
 
-On the last full local run of this tree: 150 backend tests, 24 of 24 evaluation scenarios, and 126 browser assertions (67 for the original journey and the sample Overview, 59 for the live-monitoring journey). Those are synthetic checks with scripted probes and an injected clock. They show that state transitions and refusals behave as designed. They say nothing about real-world uptime or accuracy. The separate real run, with the real clock and real public targets, is what the screenshots come from, and it lasted minutes. The [verification ledger](docs/VERIFICATION.md) lists each gate with its revision, evidence and what was not verified. The GitHub Actions workflow runs the same build, tests, evaluation and browser journeys on every push.
+On the last full local run of this code: 154 backend tests, 24 of 24 evaluation scenarios, and 126 browser assertions (67 for the original journey and the sample Overview, 59 for the live-monitoring journey). Those are synthetic checks with scripted probes and an injected clock. They show that state transitions and refusals behave as designed. They say nothing about real-world uptime or accuracy. The separate real run, with the real clock and real public targets, is what the screenshots come from, and it lasted minutes. The [verification ledger](docs/VERIFICATION.md) lists each gate with its revision, evidence and what was not verified. The GitHub Actions workflow runs the same build, tests, evaluation and browser journeys on every push.
 
 ## Known limits
 

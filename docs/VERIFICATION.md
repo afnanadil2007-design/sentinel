@@ -1,5 +1,35 @@
 # Verification ledger
 
+## Deployment verification: 16 December 2026
+
+Running revision `6fd5572`. The VM is an Azure `Standard_B2ats_v2` (2 vCPU, 1 GiB) with Ubuntu 24.04.5 and Node 22.23.2. The live checks below ran on `06cc834` unless the row says otherwise. `6fd5572` differs from it by one fix to how the monitor file is read.
+
+| Check | Revision | Result |
+|---|---|---|
+| Backend tests | `6fd5572` | 154 of 154 |
+| Evaluation | `6fd5572` | 24 of 24 scenarios |
+| Browser journeys, local Chrome | `6fd5572` | 67 and 59 assertions |
+| Dependencies | `6fd5572` | `npm audit`, 0 vulnerabilities |
+| Hosted checks | `6fd5572` | [Actions run 49773034159](https://github.com/afnanadil2007-design/sentinel/actions/runs/49773034159) passed |
+| Release package | `6fd5572` | Two builds from clean clones were byte-identical. SHA-256 `e2043e91b30de838b866f4d59ee0a3eaa226cdb814dcf7bee661beb6d71df43b` |
+| Exposure | `06cc834` | From the allowed address, TCP 22 answered and 80, 443, 4317 and 4318 did not. The dashboard and ingress listened on loopback only |
+| Acceptance through an SSH tunnel | `06cc834` | 83 of 83 checks against the deployed service: sign-in and its refusals, Host and Origin checks, listener separation, a missed heartbeat (incident opened 4 s after the deadline) and its recovery, rejection, the kill switch, a single-use approval and its refused replay, a service restart, real HTTP and TLS checks made from the VM, narrow screens, viewer restrictions and sign-out. Telegram was not configured |
+| Process kill | `06cc834` | After `SIGKILL`, systemd had it answering again in 6.1 s |
+| Reboot | `06cc834` | One reboot. The service and backup timer started unattended, the database passed its integrity check with the same monitor, incident, user and outbox counts, and a scheduled check ran within a minute |
+| Backups | `06cc834` | The timer fired on its own. A backup taken on the VM restored to a new path with integrity `ok` and schema 3. The backup heartbeat arrived after a real backup and did not arrive after a run that wrote no file |
+| Upgrade | `6fd5572` | The shipped installer took a pre-deploy backup, switched releases and passed its health check. A file-configured TLS monitor was re-checked with its 7-day threshold |
+| Rollback | `6fd5572` | Dry run on the VM named the right previous release. Not applied on the VM |
+
+Deploying found two defects that the earlier rehearsals had not.
+
+The account, backup and restore commands compared `import.meta.url` with `argv[1]`. Node resolves symlinks in the first and not the second, and an installed release is run through the `current` symlink, so all three exited 0 having done nothing, and the hourly job reported a backup that did not exist. Fixed in `06cc834`, with tests that run the commands through a symlink and a job that now checks for the file before it prunes or reports.
+
+`warnDays` was never read from the monitor file, so every file-configured TLS monitor warned at 14 days. Fixed in `6fd5572`, with a test.
+
+A scoped self-review with the `security-review` checklist covered both fixes and the VM's configuration (SSH settings, service account, file ownership and modes, and whether tokens appear in the journal) and found no release blocker. It was not an independent review.
+
+Not verified: real Telegram delivery and phone receipt, a laptop-off run, a rollback applied on the VM, heartbeats from another host, and behavior over days or under load.
+
 ## Release verification: 15 December 2026
 
 Base revision `70eafad`. Date and time zone: 15 December 2026, Asia/Kolkata. The results below were produced on the working tree that became the release commit, so the commit hash is not repeated here. Git history identifies it and GitHub Actions records its hosted run. Machine-readable results are in [final-20261215.json](../evidence/final-20261215.json), and the browser suites write [browser.json](../evidence/browser.json) and [browser-live.json](../evidence/browser-live.json).

@@ -13,9 +13,9 @@ pushed revision before exporting it.
 
 The project provides HTTP and TLS monitoring, authenticated heartbeats, a Telegram
 outbox, incident evidence and one-use human approval for acknowledgement, with local
-sample mode and a cloud mode with real sign-in. It uses deterministic proposals. No
-Azure deployment, real Telegram delivery, LLM performance or real-world uptime result
-is claimed; see [DEPLOYMENT.md](DEPLOYMENT.md) and [LIMITATIONS.md](LIMITATIONS.md).
+sample mode and a cloud mode with real sign-in. It uses deterministic proposals and
+has been deployed to one Azure VM. No real Telegram delivery, LLM performance or
+real-world uptime result is claimed; see [DEPLOYMENT.md](DEPLOYMENT.md) and [LIMITATIONS.md](LIMITATIONS.md).
 AI assistance in development is disclosed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 After committing reviewed changes, pushing normally to the existing private

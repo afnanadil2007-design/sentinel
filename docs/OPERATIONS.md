@@ -42,6 +42,8 @@ Passwords are hashed with scrypt (N 2^16, r 8, p 1) and must be 12 to 256 bytes 
 
 Monitors come from two places and each one is marked. A file monitor belongs to the file: edit the file and restart to change it. A monitor added in the UI belongs to the database. If you take over a file monitor in the UI, it becomes yours, and a later file entry with the same id is skipped and recorded as `config.skipped` in the audit log. There can be 50 live monitors in total.
 
+A TLS entry in the file takes an optional `warnDays` from 1 to 90, and 14 is the default.
+
 Editing a name, or the interval of an HTTP or TLS check, keeps the monitor's history together. Changing the target, the timeout, the TLS warning days or a heartbeat's interval or grace starts a new revision. If an incident is open, the server asks for confirmation first, because the old incident will be superseded. Old observations stay readable under the revision they belong to, and availability figures count only the current revision.
 
 Archiving hides a monitor and stops its checks. Nothing is deleted. Heartbeat tokens can be rotated, which invalidates the old one in the same statement, or revoked.
@@ -54,9 +56,9 @@ A step backward in the system clock cannot move a heartbeat deadline earlier or 
 
 ## Notifications
 
-When Telegram is configured, each incident event goes into a durable outbox in the same transaction that changes the incident. There are two events: opened (which includes a missed heartbeat) and resolved. A dispatcher sends from the outbox in order per incident. Delivery is at least once. If Telegram accepts a message and the process dies before recording that, the message may go out twice. Retries wait 30 seconds, doubling, with up to 20 percent jitter, capped at one hour, for at most eight attempts. A message not delivered within 24 hours expires. A message has the severity and monitor name, a one-line symptom, the time of the last healthy observation (for an opening) or of the recovery (for a resolution), and the episode id. It never contains the target URL, a token or an observation body.
+Each incident event on a live monitor goes into a durable outbox in the same transaction that changes the incident, whether or not Telegram is configured yet. There are two events: opened (which includes a missed heartbeat) and resolved. A dispatcher sends from the outbox in order per incident. Delivery is at least once. If Telegram accepts a message and the process dies before recording that, the message may go out twice. Retries wait 30 seconds, doubling, with up to 20 percent jitter, capped at one hour, for at most eight attempts. A message not delivered within 24 hours expires. A message has the severity and monitor name, a one-line symptom, the time of the last healthy observation (for an opening) or of the recovery (for a resolution), and the episode id. It never contains the target URL, a token or an observation body.
 
-The Notifications page shows the outbox with each row's state (`pending`, `sending`, `sent`, `failed`, `expired`), attempt count and last error. A failure is visible there, and the Overview shows a red chip with the failure count. "Send test message" queues a real message through the same path. If Telegram is not configured, the page says so and nothing is queued. "Telegram accepted it" is the strongest claim Sentinel can make. Whether the message reached a phone is for you to confirm.
+The Notifications page shows the outbox with each row's state (`pending`, `sending`, `sent`, `failed`, `expired`), attempt count and last error. A failure is visible there, and the Overview shows a red chip with the failure count. "Send test message" queues a real message through the same path. If Telegram is not configured, the page says so and refuses a test message. Incident alerts keep queuing, and configuring a bot sends the ones from the last 24 hours. [DEPLOYMENT.md](DEPLOYMENT.md#telegram-alerts) shows how to discard them first. "Telegram accepted it" is the strongest claim Sentinel can make. Whether the message reached a phone is for you to confirm.
 
 ## Day-to-day commands
 
@@ -75,7 +77,7 @@ To add a monitor, use Monitors, Add monitor. HTTP and TLS checks take a public U
 
 Unknown means Sentinel has no verified result. Look at the monitor's recent observations. Common causes are a target the egress policy refuses (the observation says so and no request was sent), a DNS failure, or a monitor that has not run yet after being added or after a revision change. Unknown never opens an incident and never closes one.
 
-Failing means a check completed and the answer was wrong: a status outside 2xx, a connection error after the destination was validated, an expired or untrusted certificate, or fewer than 14 days left. The observation message carries the status, latency or reason.
+Failing means a check completed and the answer was wrong: a status outside 2xx, a connection error after the destination was validated, an expired or untrusted certificate, or a certificate with no more days left than the monitor's warning threshold (14 unless you set one). The observation message carries the status, latency or reason.
 
 Overdue (heartbeat) means no valid signal arrived before the last signal plus interval plus grace. First check that the sender is running and can reach the ingress port. Then check the token: a 401 in the sender's output means it is wrong, rotated or revoked, and a 409 means the monitor is paused. The monitor's page lists the ten most recent signals under Recent signals. A signal that arrives late still resolves the incident.
 
@@ -104,7 +106,13 @@ SENTINEL_DB=./data/restored.db npm start
 
 A checksum manifest (`.json`) is written beside each backup. Restore verifies the checksum, SQLite's integrity check and that the schema is one this release supports (1, 2 or 3), then copies to the new destination. It refuses an existing target and any WAL or SHM companion files. Do not delete a database to satisfy that guard. Move it aside instead.
 
-On the VM the hourly timer keeps the newest 72 `hourly-*.db` files and their manifests. It never removes `pre-*` backups or any other file in the directory. The `pre-<release>` backup taken before an upgrade is how a rollback restores the earlier database. Backups contain session records and signing material, so protect them like the database and keep them out of Git. Sessions in a restored backup are old, so sign in again.
+On the VM the hourly timer keeps the newest 72 `hourly-*.db` files and their manifests. It never removes `pre-*` backups or any other file in the directory. The `pre-<release>` backup taken before an upgrade is how a rollback restores the earlier database. Backups contain session records and signing material, so protect them like the database and keep them out of Git. Restoring from a backup file can leave `-wal` and `-shm` files beside it, which the hourly job does not prune.
+
+A restored database is the service as it was when the backup was taken. Before you run one as the live database:
+
+- Run `auth -- revoke <username>` for each account. A session that was valid at backup time is valid again until it expires, including one you revoked since.
+- Check `auth -- list`. An account disabled after the backup is enabled again, and a password changed after it is the old one.
+- Deal with the outbox if Telegram is configured. Alerts that were waiting at backup time are sent again if they are less than 24 hours old. [DEPLOYMENT.md](DEPLOYMENT.md#telegram-alerts) has the command that discards them.
 
 ## Upgrading
 

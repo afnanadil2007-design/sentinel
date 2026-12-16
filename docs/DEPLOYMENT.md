@@ -1,6 +1,6 @@
 # Deploying Sentinel to a Linux VM
 
-Status: prepared and rehearsed, not performed. The Azure CLI session used for this work showed a cached subscription that returned `SubscriptionNotFound`, so no Azure resource was created, changed or inspected. The install and rollback scripts were exercised end to end inside a scratch directory (`SENTINEL_DEPLOY_ROOT`), and the unit files pass `systemd-analyze verify`. Everything below that touches Azure itself is untested. Treat the `az` commands as a starting point and check each against `az <command> --help`.
+Status: performed on 16 December 2026, on an Azure `Standard_B2ats_v2` VM running Ubuntu 24.04. Installing, upgrading, the hourly backup, a process kill and a reboot were checked on that machine, and [VERIFICATION.md](VERIFICATION.md) has the results. A rollback has been applied only in a scratch directory (`SENTINEL_DEPLOY_ROOT`). The network resources for that run were created one at a time, so the `az vm create` command below is a shorter equivalent that has not been run as written. Check each `az` command against `az <command> --help`.
 
 ## What gets installed
 
@@ -25,7 +25,7 @@ These need your accounts, your money or your phone, so they are not automated.
 2. Choose the region and the VM size. Sentinel needs about 512 MB, so the smallest burstable size with at least 1 GiB of memory is enough. Check the monthly price in the portal before you create anything.
 3. Create the bot with BotFather and keep the token and your chat id in files that only you can read.
 4. Confirm that a Telegram message arrives on your phone. Sentinel can only confirm that Telegram accepted it.
-5. Run the laptop-off test described under "Check it works".
+5. Run the laptop-off test, the last item under "Check it works".
 
 ## Create the VM
 
@@ -54,7 +54,19 @@ az network nsg rule create --resource-group sentinel-rg --nsg-name <NSG_NAME> \
 
 Add no other inbound rule. Port 4317 and 4318 stay closed on purpose. If your home address changes, update that one rule.
 
-Log in with `ssh <ADMIN_USER>@<VM_PUBLIC_IP>` and apply system updates the usual way before continuing.
+Before the first connection, read the VM's host key through Azure and add it to your `known_hosts`. Otherwise SSH trusts whichever key answers first.
+
+```bash
+az vm run-command invoke --resource-group sentinel-rg --name sentinel-vm \
+  --command-id RunShellScript --scripts 'cat /etc/ssh/ssh_host_ed25519_key.pub'
+```
+
+Log in with `ssh <ADMIN_USER>@<VM_PUBLIC_IP>`, apply system updates the usual way and turn off root login over SSH:
+
+```bash
+echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/10-sentinel-no-root.conf
+sudo sshd -t && sudo systemctl reload ssh
+```
 
 ## Build and install
 
@@ -124,7 +136,19 @@ sudo install -o sentinel -g sentinel -m 0400 telegram-token telegram-chat /etc/s
 shred -u telegram-token telegram-chat
 ```
 
-Uncomment `SENTINEL_TELEGRAM_TOKEN_FILE` and `SENTINEL_TELEGRAM_CHAT_FILE` in the env file and restart. Sentinel refuses to start if one file exists without the other, or if a file is readable by anyone else. On the Notifications page, send a test message. The outbox shows queued, sent and failed rows, so a refused message is visible with its reason and its attempt count. Delete both local copies on your laptop when you are done, and revoke the token in BotFather if either file might have leaked. Do not reuse a bot token from an older project.
+Sentinel queues alerts for live monitors before a bot exists, and once one is configured it sends everything queued in the last 24 hours. If the machine has already had incidents, look at the Notifications page first. To discard what is waiting:
+
+```bash
+sudo -u sentinel /opt/node/bin/node --no-warnings -e '
+const { DatabaseSync } = require("node:sqlite");
+const db = new DatabaseSync(process.argv[1]);
+const r = db.prepare("UPDATE outbox SET state = ?, lease_until = 0, last_error = ?, updated_at = ? WHERE state IN (?, ?)")
+  .run("expired", "Discarded by the operator before delivery was enabled.", Date.now(), "pending", "sending");
+console.log(r.changes + " queued alerts discarded");
+' /var/lib/sentinel/sentinel.db
+```
+
+Then uncomment `SENTINEL_TELEGRAM_TOKEN_FILE` and `SENTINEL_TELEGRAM_CHAT_FILE` in the env file and restart. Sentinel refuses to start if one file exists without the other, or if a file is readable by anyone else. On the Notifications page, send a test message. The outbox shows queued, sent and failed rows, so a refused message is visible with its reason and its attempt count. Delete both local copies on your laptop when you are done, and revoke the token in BotFather if either file might have leaked. Do not reuse a bot token from an older project.
 
 ## Hourly backup
 
@@ -159,11 +183,12 @@ curl -fsS http://127.0.0.1:4317/api/health          # {"ok":true,"schema":3}
 journalctl -u sentinel -n 30 --no-pager
 ```
 
-Three checks are worth doing once, by hand:
+Four checks are worth doing once, by hand:
 
-1. Kill the process with `sudo systemctl kill -s KILL sentinel`. systemd should bring it back within a few seconds, and the database should still open. This was tested on a laptop with a user unit, not on the VM.
+1. Kill the process with `sudo systemctl kill -s KILL sentinel`. systemd should bring it back within a few seconds, and the database should still open. On the VM above it was answering again after six seconds.
 2. Stop a heartbeat sender on purpose and watch an incident open after the interval plus grace, then close when it resumes.
-3. Close your laptop and wait past a check interval. Reopen the tunnel and confirm that the VM recorded results in the meantime.
+3. Reboot once with `sudo systemctl reboot`. The service and the backup timer should both come back without you.
+4. Close your laptop and wait past a check interval. Reopen the tunnel and confirm that the VM recorded results in the meantime.
 
 ## Power and cost
 
@@ -173,7 +198,7 @@ To remove everything Sentinel created, delete the one resource group with `az gr
 
 ## Older services
 
-The older JARVIS and Growth Engine services were stopped or disabled, not deleted. Their source, history, volumes and backups are untouched, and the owner's private notes list the exact commands that re-enable each one. Whether an Azure VM from those projects exists could not be checked and should be looked at once the subscription is reachable. Do not delete it on the strength of this guide. Confirm what it is and what it costs first.
+The older JARVIS and Growth Engine services were stopped or disabled, not deleted. Their source, history, volumes and backups are untouched, and the owner's private notes list the exact commands that re-enable each one. Nothing from them runs on the Sentinel VM.
 
 ## Known gaps
 

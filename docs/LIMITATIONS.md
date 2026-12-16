@@ -2,9 +2,9 @@
 
 ## Not done or not verified
 
-- Azure deployment was not performed. The CLI session could not see a subscription, so no VM exists, no cost was incurred and nothing was inspected. Scripts and unit files were rehearsed locally only. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - A real Telegram message has not been sent. Delivery, retries, deduplication and failure reporting are tested against a recording transport. A bot token and chat id from the owner are needed, and only the owner can confirm that a message reached a phone.
-- The service has run under a transient systemd user unit on a laptop, including a `SIGKILL` and automatic restart. The shipped system unit has not run on a VM.
+- The laptop-off run has not been done, where the laptop is shut and the VM has to notice a failure and alert a phone on its own.
+- Sentinel was deployed to one VM on 16 December 2026 and checked that day. It has not been observed over days. A rollback has been applied only in a scratch directory.
 - Uptime figures in the screenshots come from a run of a few minutes. They are not a measure of availability over time.
 - No independent security review, load test, endurance test or production memory measurement exists.
 
@@ -18,10 +18,13 @@
 - HTTP checks read the status line and discard the body, so a page that answers 200 with wrong content looks healthy. Redirects are not followed and count as failures. There is no multi-step or browser check.
 - Latency is the time of one request from one place. Heartbeat monitors have no latency and show "Not measured".
 - Telegram is the only notification channel. Delivery is at least once, so a rare duplicate is possible. There is no email, SMS, phone call or on-call schedule, and no escalation if nobody reads the message.
+- Incident alerts are queued before Telegram is configured, so configuring a bot sends those from the previous 24 hours unless you discard them first.
 - The agent proposes acknowledgement only. A trusted internal caller can construct a 5 or 15 minute schedule-pause proposal, but no HTTP or UI path creates one. There are no restart, deployment, shell, payment or destructive actions. An acknowledgement is not a repair.
 - Retention removes operational noise after 7 to 365 days (30 by default). The audit log and incident evidence are kept forever and there is no disk quota. SQLite's synchronous work can block under heavy load.
 - While a heartbeat stays overdue it records a failing observation every 30 seconds to 5 minutes (its interval, within those bounds). Those observations belong to the open incident, which retention never prunes, so a monitor left overdue for weeks adds thousands of rows. Archive or fix a dead job rather than leaving its incident open.
-- A monitor limit applies: 50 live monitors, 20 from files. Intervals run from 10 seconds to one day for HTTP and TLS checks.
+- A monitor limit applies: 50 live monitors, 20 from files. Intervals run from 10 seconds to one day for HTTP and TLS checks. A `timeoutMs` in the monitor file is ignored, so file monitors use the 5 second default.
+- While the dashboard waits for the server to answer a button press, it ignores other presses, including navigation. Over a slow SSH tunnel a click can appear to do nothing and has to be repeated.
+- Restoring from an hourly backup can leave `-wal` and `-shm` files beside it, which pruning does not remove.
 - Observations record that a check ran from this machine. DNS answers can differ between places, and a target that is reachable from the VM may not be reachable from a user.
 
 ## Evaluation limits
@@ -41,4 +44,4 @@
 
 ## Next steps worth taking
 
-Run the deployment once with the owner's subscription, send a real Telegram message and confirm it on a phone, put a second independent watcher outside the VM, then ask for an independent review of the sign-in, heartbeat and egress boundaries.
+Send a real Telegram message and confirm it on a phone, do the laptop-off run, put a second independent watcher outside the VM, then ask for an independent review of the sign-in, heartbeat and egress boundaries.
