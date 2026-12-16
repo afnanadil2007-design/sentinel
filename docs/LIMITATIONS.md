@@ -2,8 +2,8 @@
 
 ## Not done or not verified
 
-- A real Telegram message has not been sent. Delivery, retries, deduplication and failure reporting are tested against a recording transport. A bot token and chat id from the owner are needed, and only the owner can confirm that a message reached a phone.
-- The laptop-off run has not been done, where the laptop is shut and the VM has to notice a failure and alert a phone on its own.
+- Real messages have been sent from the VM and accepted by Telegram. Retries after a provider rate limit and a duplicate after a lost acknowledgement have been exercised only against a recording transport.
+- The laptop-off run has not been done, where the laptop is shut and the VM has to notice a failure and alert a phone on its own. [DEMO.md](DEMO.md#laptop-off-test) has the procedure.
 - Sentinel was deployed to one VM on 16 December 2026 and checked that day. It has not been observed over days. A rollback has been applied only in a scratch directory.
 - Uptime figures in the screenshots come from a run of a few minutes. They are not a measure of availability over time.
 - No independent security review, load test, endurance test or production memory measurement exists.
@@ -11,6 +11,8 @@
 ## Product limits
 
 - Sign-in is a username and password with no multi-factor step. Five failed attempts lock an account for five minutes, which also lets anyone who reaches the dashboard lock the owner out briefly. Local mode's role picker proves nothing about identity, so keep local mode on loopback.
+- Every request refused with 401 or 403 writes one audit row, and audit rows are kept forever. Repeated bad requests therefore grow the database. Only someone who can already reach the loopback ports can cause this today. Add a limit on those rows before exposing the heartbeat ingress to a network.
+- While a deployment is deallocated, nothing is checked, heartbeats get no answer and no alert is sent. After a restart there is a gap in the history, and heartbeat monitors whose deadlines passed raise incidents.
 - One process, one SQLite file, one machine. There is no high availability. A monitor on the machine it watches cannot report that the machine is gone, so a second watcher elsewhere is needed for that and is not built.
 - Heartbeats are bearer tokens. Someone holding a token can report success for that one job until it is rotated. Tokens are not bound to a source address.
 - The heartbeat ingress is not exposed beyond the machine by default. Receiving heartbeats from other hosts needs a TLS proxy and one firewall rule, which are not part of the default setup and are untested.
@@ -44,4 +46,4 @@
 
 ## Next steps worth taking
 
-Send a real Telegram message and confirm it on a phone, do the laptop-off run, put a second independent watcher outside the VM, then ask for an independent review of the sign-in, heartbeat and egress boundaries.
+Do the laptop-off run, put a second independent watcher outside the VM, then ask for an independent review of the sign-in, heartbeat and egress boundaries.

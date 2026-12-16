@@ -1,6 +1,6 @@
 # Deploying Sentinel to a Linux VM
 
-Status: performed on 16 December 2026, on an Azure `Standard_B2ats_v2` VM running Ubuntu 24.04. Installing, upgrading, the hourly backup, a process kill and a reboot were checked on that machine, and [VERIFICATION.md](VERIFICATION.md) has the results. A rollback has been applied only in a scratch directory (`SENTINEL_DEPLOY_ROOT`). The network resources for that run were created one at a time, so the `az vm create` command below is a shorter equivalent that has not been run as written. Check each `az` command against `az <command> --help`.
+Status: performed on 16 December 2026, on an Azure `Standard_B2ats_v2` VM running Ubuntu 24.04. Installing, upgrading, Telegram alerts, the hourly backup, a process kill, a reboot, and deallocating and starting the VM again were checked on that machine. [VERIFICATION.md](VERIFICATION.md) has the results. A rollback has been applied only in a scratch directory (`SENTINEL_DEPLOY_ROOT`). The network resources for that run were created one at a time, so the `az vm create` command below is a shorter equivalent that has not been run as written. Check each `az` command against `az <command> --help`.
 
 ## What gets installed
 
@@ -65,6 +65,14 @@ Log in with `ssh <ADMIN_USER>@<VM_PUBLIC_IP>`, apply system updates the usual wa
 
 ```bash
 echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/10-sentinel-no-root.conf
+sudo sshd -t && sudo systemctl reload ssh
+```
+
+The dashboard tunnel needs local port forwarding and nothing else, so turn the other kinds off. Keep this session open until you have confirmed that a new one can still log in and open the tunnel:
+
+```bash
+printf '%s\n' 'AllowTcpForwarding local' 'AllowAgentForwarding no' 'AllowStreamLocalForwarding no' 'X11Forwarding no' \
+  | sudo tee /etc/ssh/sshd_config.d/20-sentinel-forwarding.conf
 sudo sshd -t && sudo systemctl reload ssh
 ```
 
@@ -188,11 +196,13 @@ Four checks are worth doing once, by hand:
 1. Kill the process with `sudo systemctl kill -s KILL sentinel`. systemd should bring it back within a few seconds, and the database should still open. On the VM above it was answering again after six seconds.
 2. Stop a heartbeat sender on purpose and watch an incident open after the interval plus grace, then close when it resumes.
 3. Reboot once with `sudo systemctl reboot`. The service and the backup timer should both come back without you.
-4. Close your laptop and wait past a check interval. Reopen the tunnel and confirm that the VM recorded results in the meantime.
+4. Shut your laptop down and have the VM notice a missed job and message your phone without it. [DEMO.md](DEMO.md#laptop-off-test) has a 27-minute version that runs itself.
 
 ## Power and cost
 
-A running VM costs money every hour, and a stopped one that is not deallocated does too. `az vm deallocate --resource-group sentinel-rg --name sentinel-vm` ends the compute charge, though the disk and any static public IP are still billed. A deallocated machine does not monitor anything, and its heartbeats will be missed. `az vm start` brings it back, and its public address may change if it was not static, so update the SSH rule if that matters.
+A running VM costs money every hour, and a stopped one that is not deallocated does too. Deallocating ends the compute charge, though the disk and a static public IP are still billed. `deploy/azure.sh` does this with a backup first and brings the VM back later: see [On-demand Azure operation](../README.md#on-demand-azure-operation) and the [pause and resume checklist](OPERATIONS.md#pausing-and-resuming-the-azure-vm). A deallocated machine does not monitor anything, and its heartbeats will be missed.
+
+Use a static public IP if you intend to do this. A dynamic address can change on every start, and your SSH configuration and host key pin are tied to it.
 
 To remove everything Sentinel created, delete the one resource group with `az group delete --name sentinel-rg`. That deletes the VM and its disk, so copy any backup you want first. Run it yourself after checking `az resource list --resource-group sentinel-rg`.
 

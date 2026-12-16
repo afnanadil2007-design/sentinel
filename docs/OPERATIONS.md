@@ -120,6 +120,30 @@ The current schema is 3. Opening an older database migrates it forward in one tr
 
 Freshness can run out before an approval token does. Refresh the evidence and replace the proposal. An acknowledgement never suppresses future checks. A new target revision gets its own immediate schedule, and a delayed worker from the old revision cannot overwrite it.
 
+## Pausing and resuming the Azure VM
+
+The commands are in the [README](../README.md#on-demand-azure-operation). This is the checklist around them.
+
+To pause:
+
+1. Run `sentinel-vm health`. Note any open incident, and any notification waiting to send: it will go out after the restart if that happens within 24 hours.
+2. If a heartbeat monitor's deadline will pass while the VM is off and you do not want an alert for it, pause that monitor in the dashboard. Leave the ones you do want to hear about.
+3. Run `sentinel-vm stop`. It runs a backup on the VM, deallocates it and confirms that Azure reports it deallocated. If the backup fails it leaves the VM running and says so.
+
+To resume:
+
+1. Run `sentinel-vm start`, wait about a minute, then run `sentinel-vm health`.
+2. Run `sentinel-vm connect` and open the dashboard. Sessions end after two hours without use, so you may have to sign in again.
+3. Resume any monitors you paused. A resumed heartbeat monitor gets a fresh deadline from that moment.
+
+What to expect:
+
+- The time the VM was off has no observations and no check runs. Sentinel records what it saw and nothing else.
+- A heartbeat monitor whose deadline passed during the pause opens an incident on boot and alerts. That is a real missed signal. If you monitor the hourly backup this way and the pause was longer than its interval plus grace, expect an ALERT for it, then a RECOVERED message once the catch-up backup reports.
+- A proposal assembled before the pause is refused if its evidence is now too old. Assemble a new one.
+- Azure can refuse to start a deallocated VM when its size has no capacity at that moment. Nothing is lost. Try again later, and do not leave starting it until just before you need it.
+- If SSH times out while `sentinel-vm status` says running, your public address has probably changed. Point the SSH rule at the new one: `az network nsg rule update -g <group> --nsg-name <nsg> -n <rule> --source-address-prefixes <your-ip>/32`.
+
 ## Disk and memory
 
 There are no runtime npm packages, model downloads or media. The development dependency tree is about 41 MB. The service has a 512 MB memory cap under systemd. Check free disk before builds on a small laptop. Do not clean caches you did not create.

@@ -1,6 +1,35 @@
 # Verification ledger
 
+## Final acceptance: 16 December 2026
+
+The server on the VM is revision `0323721`. Later commits add the Azure power script, the demo helper, their tests and documentation, and change no server code.
+
+| Check | Result |
+|---|---|
+| Backend and script tests | 173 of 173 |
+| Evaluation | 24 of 24 scenarios |
+| Browser journeys, local Chrome | 67 and 59 assertions |
+| Dependencies | `npm audit`, 0 vulnerabilities |
+| Deallocate | `deploy/azure.sh stop` ran a backup, deallocated the VM and confirmed the power state, in 44 s. Running it again changed nothing. `health` while deallocated exited 4 and said the VM could not be reached |
+| Start after 18 minutes off | Sentinel answered healthy 55 s after `deploy/azure.sh start`, with no manual step |
+| Nothing recorded for the gap | 0 observations and 0 check runs between shutdown and boot. The overdue HTTP check ran 12 s into the new boot |
+| Deadline that passed while off | A heartbeat was sent seconds before deallocating, so its deadline passed with the VM off. The incident opened 12 s into the new boot, and Telegram accepted the ALERT one second later, on the first attempt |
+| Recovery | The next heartbeat resolved the incident. Telegram accepted the RECOVERED message 3 s later, on the first attempt |
+| Backup due while off | The hourly run due at 13:00 UTC ran at 13:02:35, 35 s after the boot began |
+| Data across the pause | Integrity check `ok`. All 188 audit rows from before the pause byte-identical. Same accounts, SSH settings and secret-file permissions |
+| Service restart | Answering again within 3 s. Monitors, incidents, outbox, observations and audit history identical, and the existing signed-in session unchanged |
+| `status`, `start`, `connect` | Run against the VM. `start` on a running VM changed nothing. `connect` reached the dashboard through the tunnel and closed cleanly |
+| Scheduled backup, restored | A file the timer had made unattended restored to a new path: integrity `ok`, schema 3, audit history identical to the live database |
+| SSH forwarding | Local forwarding only. A remote forward is refused |
+| Laptop-off run | **Not done.** Its command was started on the VM, kept sending with no SSH session open and was cancelled before it could alert. The test itself needs the administering laptop powered off. Pausing the VM, above, is a different test |
+
+What Sentinel can verify about a notification is that Telegram accepted it. Whether it reached a phone is for the owner to confirm. During this acceptance the incident was not acknowledged by hand. Approval, single use and a refused replay were exercised on the VM in the earlier acceptance run below, with a test account.
+
+Configuring the bot found a third defect that only deployment could have. Node gives each resolved address 250 ms to accept a connection before it tries the next. Connecting to Telegram from this region took about 280 ms, and the VM has no IPv6 route, so every send failed and a healthy HTTP target looked down. Fixed in `0323721`, with tests, including for the empty error message the failure had been recorded with. [Hosted checks passed](https://github.com/afnanadil2007-design/sentinel/actions/runs/49796923038).
+
 ## Deployment verification: 16 December 2026
+
+This section was written earlier the same day, before Telegram was configured.
 
 Running revision `6fd5572`. The VM is an Azure `Standard_B2ats_v2` (2 vCPU, 1 GiB) with Ubuntu 24.04.5 and Node 22.23.2. The live checks below ran on `06cc834` unless the row says otherwise. `6fd5572` differs from it by one fix to how the monitor file is read.
 
@@ -28,7 +57,7 @@ The account, backup and restore commands compared `import.meta.url` with `argv[1
 
 A scoped self-review with the `security-review` checklist covered both fixes and the VM's configuration (SSH settings, service account, file ownership and modes, and whether tokens appear in the journal) and found no release blocker. It was not an independent review.
 
-Not verified: real Telegram delivery and phone receipt, a laptop-off run, a rollback applied on the VM, heartbeats from another host, and behavior over days or under load.
+Not verified at that point: real Telegram delivery and phone receipt, a laptop-off run, a rollback applied on the VM, heartbeats from another host, and behavior over days or under load. The section above says which of these have been checked since.
 
 ## Release verification: 15 December 2026
 
