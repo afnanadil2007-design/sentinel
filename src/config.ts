@@ -41,7 +41,10 @@ export function loadMonitors(path?: string, egress: EgressPolicy = defaultEgress
         const intervalMs = data.intervalMs ?? 60000;
         if (typeof intervalMs !== 'number' || !Number.isInteger(intervalMs) || intervalMs < 10000 || intervalMs > 86400000)
             throw new Error('Monitor intervals must be 10000–86400000 ms.');
-        return newMonitor({ id: `configured-${key}`, name: string(data.name, 'Name', 100), kind: data.kind, target, intervalMs, source: 'config' });
+        const warnDays = data.kind === 'tls' ? data.warnDays : undefined;
+        if (warnDays !== undefined && (typeof warnDays !== 'number' || !Number.isInteger(warnDays) || warnDays < 1 || warnDays > 90))
+            throw new Error('Warning threshold (days) must be a whole number from 1 to 90.');
+        return newMonitor({ id: `configured-${key}`, name: string(data.name, 'Name', 100), kind: data.kind, target, intervalMs, source: 'config', ...warnDays === undefined ? {} : { warnDays } });
     });
 }
 /**

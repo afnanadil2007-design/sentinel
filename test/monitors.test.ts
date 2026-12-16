@@ -199,6 +199,25 @@ test('config files: heartbeat entries, duplicate ids, private targets and the 20
     assert.throws(() => reconcileMonitors(new Store(':memory:'), [job!, job!]), /unique/);
     assert.throws(() => loadMonitors(write({ monitors: [{ id: 'a', name: 'x', kind: 'http', target: 'https://example.org' }] }), { allowedHosts: ['example.net'], allowedPorts: new Set([443]) }), /allow-list/);
 });
+test('config files: a TLS monitor warns at the number of days the file asks for', t => {
+    const dir = mkdtempSync(join(tmpdir(), 'sentinel-cfg-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const load = (extra: object) => {
+        const p = join(dir, 'monitors.json');
+        writeFileSync(p, JSON.stringify({ monitors: [{ id: 'cert', name: 'Cert', kind: 'tls', target: 'https://example.org', ...extra }] }));
+        return loadMonitors(p)[0]!;
+    };
+    assert.equal(load({ warnDays: 30 }).warnDays, 30);
+    assert.equal(load({}).warnDays, 14, 'the default is unchanged');
+    for (const bad of [0, 91, 7.5, '7', null])
+        assert.throws(() => load({ warnDays: bad }), /Warning threshold/, JSON.stringify(bad));
+    const store = new Store(':memory:');
+    t.after(() => store.close());
+    reconcileMonitors(store, [load({ warnDays: 30 })], T0);
+    assert.equal(store.monitor('configured-cert')?.warnDays, 30);
+    reconcileMonitors(store, [load({ warnDays: 7 })], T0 + 1);
+    assert.equal(store.monitor('configured-cert')?.warnDays, 7, 'editing the file takes effect on an existing monitor');
+});
 test('sample and live data stay isolated in queries', t => {
     const store = new Store(':memory:');
     t.after(() => store.close());
