@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
-import {rmSync,appendFileSync} from 'node:fs';
+import { appendFileSync} from 'node:fs';
 import {fixture} from './helpers.js';
 import {Store} from '../src/store.js';
 import {backupFile} from '../scripts/backup.js';
