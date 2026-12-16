@@ -162,5 +162,45 @@ gitTest('rollback refuses when there is nothing to roll back to', t => {
     assert.equal(basename(f.current()), 'sentinel-test1');
     assert.equal(readlinkSafe(f.p('opt/sentinel/current')).endsWith('sentinel-test1'), true);
 });
+// On a real host every command is run through /opt/sentinel/current, which is a symlink to the release.
+function installed(f: Layout) {
+    assert.equal(f.install(f.pack('sentinel-test1'), '--apply').status, 0);
+    const db = f.p('var/lib/sentinel/sentinel.db');
+    new Store(db).close();
+    return { db, backups: f.p('var/backups/sentinel'), current: (...parts: string[]) => f.p('opt/sentinel/current', ...parts) };
+}
+gitTest('account, backup and restore commands work when run through the current symlink', t => {
+    const f = layout(t);
+    const host = installed(f);
+    const node = (script: string, args: string[], input = '') => spawnSync(process.execPath, [host.current('build/scripts', script), ...args], { encoding: 'utf8', timeout: 60_000, input, env: { PATH: process.env.PATH ?? '', SENTINEL_DB: host.db } });
+    const created = node('auth.js', ['create', 'owner', 'operator'], 'a long test passphrase\n');
+    assert.equal(created.status, 0, created.stderr);
+    assert.match(node('auth.js', ['list']).stdout, /^owner\toperator$/m, 'the account was really created');
+    const target = join(host.backups, 'manual.db');
+    const backedUp = node('backup.js', [host.db, target]);
+    assert.equal(backedUp.status, 0, backedUp.stderr);
+    assert.ok(existsSync(target) && existsSync(`${target}.json`), 'the backup and its manifest were really written');
+    const restored = f.p('var/lib/sentinel/restored.db');
+    const restore = node('restore.js', [target, restored]);
+    assert.equal(restore.status, 0, restore.stderr);
+    assert.ok(existsSync(restored), 'the database was really restored');
+});
+gitTest('the hourly job writes a real backup when started the way systemd starts it', t => {
+    const host = installed(layout(t));
+    const run = spawnSync(host.current('deploy/backup-run.sh'), [], { encoding: 'utf8', timeout: 60_000, env: { PATH: process.env.PATH ?? '', SENTINEL_DB: host.db, SENTINEL_BACKUP_DIR: host.backups, SENTINEL_NODE: process.execPath } });
+    assert.equal(run.status, 0, run.stderr);
+    const files = readdirSync(host.backups);
+    assert.equal(files.filter(n => /^hourly-.*\.db$/.test(n)).length, 1, 'a backup file exists');
+    assert.equal(files.filter(n => /^hourly-.*\.db\.json$/.test(n)).length, 1, 'its manifest exists');
+});
+gitTest('the hourly job fails, prunes nothing and claims nothing if no backup file appears', t => {
+    const host = installed(layout(t));
+    const older = join(host.backups, 'hourly-20200101T000000Z.db');
+    writeFileSync(older, 'an older backup');
+    const run = spawnSync(host.current('deploy/backup-run.sh'), [], { encoding: 'utf8', timeout: 60_000, env: { PATH: process.env.PATH ?? '', SENTINEL_DB: host.db, SENTINEL_BACKUP_DIR: host.backups, SENTINEL_BACKUP_KEEP: '0', SENTINEL_NODE: '/bin/true' } });
+    assert.notEqual(run.status, 0, run.stdout);
+    assert.doesNotMatch(run.stdout, /Backup written/);
+    assert.ok(existsSync(older), 'a run that produced nothing must not prune what is there');
+});
 const basename = (path: string) => path.split('/').pop()!;
 const readlinkSafe = (path: string) => readlinkSync(path);

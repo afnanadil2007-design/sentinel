@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { existsSync, readFileSync, mkdirSync, copyFileSync, constants, chmodSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
+import { isEntryPoint } from './entry.js';
 export function restoreFile(source: string, target: string): void {
     if ([target, `${target}-wal`, `${target}-shm`].some(existsSync))
         throw new Error('Restore target and its WAL/SHM files must not exist. Stop Sentinel and choose a new target.');
@@ -31,7 +31,7 @@ export function restoreFile(source: string, target: string): void {
     copyFileSync(source, target, constants.COPYFILE_EXCL);
     chmodSync(target, 0o600);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isEntryPoint(import.meta.url)) {
     if (!process.argv[2] || !process.argv[3])
         throw new Error('Usage: npm run restore -- backup.db NEW-target.db (server stopped).');
     restoreFile(resolve(process.argv[2]), resolve(process.argv[3]));

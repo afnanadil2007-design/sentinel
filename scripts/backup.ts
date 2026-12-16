@@ -2,7 +2,7 @@ import { DatabaseSync, backup } from 'node:sqlite';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
+import { isEntryPoint } from './entry.js';
 export async function backupFile(source: string, target: string): Promise<string> {
     if (!existsSync(source) || existsSync(target) || existsSync(`${target}.json`))
         throw new Error('Source must exist; backup and manifest targets must be new.');
@@ -29,7 +29,7 @@ export async function backupFile(source: string, target: string): Promise<string
         db.close();
     }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isEntryPoint(import.meta.url)) {
     const source = resolve(process.argv[2] ?? 'data/sentinel.db');
     const target = resolve(process.argv[3] ?? `data/backups/sentinel-${Date.now()}.db`);
     await backupFile(source, target);

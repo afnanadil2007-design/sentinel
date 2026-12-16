@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isEntryPoint } from './entry.js';
 import { Store } from '../src/store.js';
 import { Auth } from '../src/auth.js';
 
@@ -81,6 +81,6 @@ async function main(argv: string[]): Promise<void> {
         store.close();
     }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isEntryPoint(import.meta.url)) {
     main(process.argv.slice(2)).catch(error => { console.error(error instanceof Error ? error.message : 'Failed.'); process.exitCode = 1; });
 }

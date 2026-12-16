@@ -13,6 +13,8 @@ mkdir -p "$DEST"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 target="$DEST/hourly-$stamp.db"
 "$NODE" "$HERE/build/scripts/backup.js" "$DB" "$target"
+# An exit code is not a backup. Check for the files before pruning older ones or reporting success.
+[ -s "$target" ] && [ -f "$target.json" ] || { echo "No backup was written at $target. Nothing was pruned or reported." >&2; exit 1; }
 # Keep the newest $KEEP hourly backups. Only files named hourly-*.db and their .json manifests in $DEST are ever removed.
 # Pre-deploy backups (pre-*) and anything else are never touched.
 i=0
