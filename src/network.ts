@@ -101,6 +101,14 @@ export async function inspectTls(url: URL, addresses: string[], timeoutMs: numbe
         socket.on('error', reject);
     });
 }
+/** When every resolved address fails, Node throws an AggregateError whose own message is empty. */
+export function failureMessage(error: unknown): string {
+    if (error instanceof AggregateError) {
+        const codes = [...new Set(error.errors.map(e => (e as { code?: unknown }).code).filter((code): code is string => typeof code === 'string'))];
+        return codes.length ? `Connection failed (${codes.join(', ')}).` : 'Connection failed.';
+    }
+    return error instanceof Error && error.message ? error.message : 'Check unavailable.';
+}
 export async function checkMonitor(monitor: Monitor, now = Date.now()): Promise<Observation> {
     const base: Observation = { id: id('obs'), monitorId: monitor.id, revision: monitor.revision, target: monitor.target, at: now, outcome: 'unknown', message: '', latencyMs: null, statusCode: null, daysRemaining: null, source: monitor.target, mode: monitor.mode };
     let destinationValidated = false;
@@ -118,6 +126,6 @@ export async function checkMonitor(monitor: Monitor, now = Date.now()): Promise<
         return { ...base, outcome: result.trusted && result.days > monitor.warnDays ? 'healthy' : 'failing', message: result.trusted ? `Certificate expires in ${result.days} days; warning threshold ${monitor.warnDays} days.` : 'Certificate trust or hostname validation failed.', daysRemaining: result.days, latencyMs: result.latencyMs };
     }
     catch (error) {
-        return { ...base, outcome: destinationValidated ? 'failing' : 'unknown', message: error instanceof Error ? error.message : 'Check unavailable.' };
+        return { ...base, outcome: destinationValidated ? 'failing' : 'unknown', message: failureMessage(error) };
     }
 }

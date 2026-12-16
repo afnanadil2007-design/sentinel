@@ -26,6 +26,19 @@ test('cloud mode refuses to start without an operator, on an unsafe bind, or wit
     const demoSelector = await (async () => { const run = launch(cloudEnv(dir, port)); await run.exited; return run.output(); })();
     assert.ok(!/password|token|secret/i.test(demoSelector.replace(/operator account/g, '')), 'startup errors do not echo sensitive words or values');
 });
+test('the running server gives a distant host longer than 250 ms to accept a connection', async t => {
+    // Seen on a VM in Korea: api.telegram.org took 282 ms to accept. At Node's default, the connection moved on to an
+    // IPv6 address the VM had no route to, so alerts were never sent and checks of a healthy host were recorded as failing.
+    const dir = mkdtempSync(join(tmpdir(), 'sentinel-proc-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const report = 'import net from "node:net"; setTimeout(() => console.log("connect-window=" + net.getDefaultAutoSelectFamilyAttemptTimeout()), 300);';
+    const run = launch({ SENTINEL_DB: join(dir, 'sentinel.db'), SENTINEL_PORT: String(await freePort()), NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(report)}` });
+    t.after(() => { if (run.child.exitCode === null) run.child.kill('SIGKILL'); });
+    await until(() => /connect-window=\d+/.test(run.output()), 'the reported connect window');
+    assert.equal(Number(/connect-window=(\d+)/.exec(run.output())![1]), 2500);
+    run.child.kill('SIGTERM');
+    await run.exited;
+});
 test('a real process serves sign-in, accepts a heartbeat, exits cleanly on SIGTERM and keeps its state across a restart', async t => {
     const dir = mkdtempSync(join(tmpdir(), 'sentinel-proc-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));

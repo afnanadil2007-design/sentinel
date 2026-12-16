@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { Store } from '../src/store.js';
 import { newMonitor,recordObservation } from '../src/lifecycle.js';
 import { Scheduler } from '../src/scheduler.js';
-import { isPrivateAddress, publicAddresses, requestOnce, targetUrl, checkMonitor } from '../src/network.js';
+import { isPrivateAddress, publicAddresses, requestOnce, targetUrl, checkMonitor, failureMessage } from '../src/network.js';
 import { reconcileMonitors } from '../src/config.js';
 import { Agent } from '../src/agent.js';
 import { fixture } from './helpers.js';
@@ -58,6 +58,14 @@ test('HTTP transport pins a supplied checked address, returns failure status and
   await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());const port=(server.address() as {port:number}).port;
   const result=await requestOnce(new URL(`http://nonresolving.test:${port}/`),['127.0.0.1'],2000);
   assert.equal(result.status,302);assert.equal(requests,1);
+});
+test('a connection that fails on every address is recorded with its cause, never as an empty message',async()=>{
+  // Node wraps the per-address failures in an AggregateError whose own message is empty.
+  const server=createServer();await new Promise<void>(done=>server.listen(0,'127.0.0.1',done));
+  const {port}=server.address() as {port:number};await new Promise<void>(done=>server.close(()=>done()));
+  const error=await requestOnce(new URL(`http://monitor.test:${port}/`),['127.0.0.1','127.0.0.2'],2000).then(()=>null,(e:unknown)=>e);
+  assert.ok(error instanceof AggregateError);
+  assert.equal(failureMessage(error),'Connection failed (ECONNREFUSED).');
 });
 test('HTTP transport has a bounded timeout',async t=>{
   const server=createServer(()=>{});await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());const port=(server.address() as {port:number}).port;

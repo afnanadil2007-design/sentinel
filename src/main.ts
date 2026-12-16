@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { Store } from './store.js';
 import { seedSamples } from './seed.js';
 import { application } from './server.js';
@@ -6,6 +7,10 @@ import { loadMonitors, reconcileMonitors } from './config.js';
 import { loadRuntime } from './runtime.js';
 import { TelegramNotifier } from './notify.js';
 if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('Sentinel requires Node 22 or newer.');
+// Node gives each resolved address 250 ms to accept before it tries the next one. A distant host can need longer, and on
+// a server with no IPv6 route the next address fails at once, so a healthy site looks down and Telegram looks unreachable.
+// Checks and sends keep their own overall timeouts.
+setDefaultAutoSelectFamilyAttemptTimeout(2500);
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const runtime = loadRuntime();
 const store = new Store(runtime.dbPath);
