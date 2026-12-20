@@ -265,7 +265,7 @@ SENTINEL_BROWSER=/usr/bin/google-chrome npm run browser   # 126 browser assertio
 
 GitHub Actions runs all three on every push. The tests use scripted probes and an injected clock, so they establish that state transitions and refusals behave as designed. They do not measure uptime or detection accuracy in the field.
 
-[docs/VERIFICATION.md](docs/VERIFICATION.md) records what was checked on a real VM on 16 December 2026: deployment and upgrade, a killed process, a reboot, a deallocation and restart, a restore of a backup made by the timer, and a missed heartbeat that sent a Telegram alert and then a recovery message. It also says what has not been checked.
+[docs/VERIFICATION.md](docs/VERIFICATION.md) records what was checked on a real VM on 16 December 2026: deployment and upgrade, a killed process, a reboot, a deallocation and restart, a restore of a backup made by the timer, and a missed heartbeat that sent a Telegram alert and then a recovery message. It also records a 20 December run where both messages reached the phone with the laptop shut down, and says what has not been checked.
 
 ## Engineering decisions and trade-offs
 
