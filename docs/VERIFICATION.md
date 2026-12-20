@@ -1,5 +1,20 @@
 # Verification ledger
 
+## Laptop-off run: 20 December 2026
+
+Passed. `sudo sentinel-demo laptop-off` ([procedure](DEMO.md#laptop-off-test)) ran on the VM with the administering laptop shut down. The run sends heartbeats for the demo monitor from the VM itself, goes quiet for 15 minutes and then sends again.
+
+| Event | UTC | IST |
+|---|---|---|
+| Laptop shut down | 14:07 | 19:37 |
+| VM sent the ALERT | 14:14:24 | 19:44:24 |
+| VM sent the RECOVERED | 14:28:13 | 19:58:13 |
+| Laptop started again | 15:18 | 20:48 |
+
+The owner reported the send times and confirmed that the phone received both messages. The laptop's boot log (`journalctl --list-boots`) agrees with the other two times: its last entry before the gap is at 19:37:29 IST and the next boot begins at 20:48:30 IST.
+
+This was one run of one missed heartbeat. The sender that went quiet was on the VM, so the run says nothing about heartbeats from another host or about behavior over days.
+
 ## Final acceptance: 16 December 2026
 
 The server on the VM is revision `0323721`. Later commits add the Azure power script, the demo helper, their tests and documentation, and change no server code.
@@ -21,7 +36,7 @@ The server on the VM is revision `0323721`. Later commits add the Azure power sc
 | `status`, `start`, `connect` | Run against the VM. `start` on a running VM changed nothing. `connect` reached the dashboard through the tunnel and closed cleanly |
 | Scheduled backup, restored | A file the timer had made unattended restored to a new path: integrity `ok`, schema 3, audit history identical to the live database |
 | SSH forwarding | Local forwarding only. A remote forward is refused |
-| Laptop-off run | **Not done.** Its command was started on the VM, kept sending with no SSH session open and was cancelled before it could alert. The test itself needs the administering laptop powered off. Pausing the VM, above, is a different test |
+| Laptop-off run | Not done that day. Its command was started on the VM, kept sending with no SSH session open and was cancelled before it could alert. Pausing the VM, above, is a different test. The run [passed on 20 December](#laptop-off-run-20-december-2026) |
 
 What Sentinel can verify about a notification is that Telegram accepted it. Whether it reached a phone is for the owner to confirm. During this acceptance the incident was not acknowledged by hand. Approval, single use and a refused replay were exercised on the VM in the earlier acceptance run below, with a test account.
 
@@ -57,7 +72,7 @@ The account, backup and restore commands compared `import.meta.url` with `argv[1
 
 A scoped self-review with the `security-review` checklist covered both fixes and the VM's configuration (SSH settings, service account, file ownership and modes, and whether tokens appear in the journal) and found no release blocker. It was not an independent review.
 
-Not verified at that point: real Telegram delivery and phone receipt, a laptop-off run, a rollback applied on the VM, heartbeats from another host, and behavior over days or under load. The section above says which of these have been checked since.
+Not verified at that point: real Telegram delivery and phone receipt, a laptop-off run, a rollback applied on the VM, heartbeats from another host, and behavior over days or under load. The sections above say which of these have been checked since.
 
 ## Release verification: 15 December 2026
 

@@ -3,7 +3,7 @@
 ## Not done or not verified
 
 - Real messages have been sent from the VM and accepted by Telegram. Retries after a provider rate limit and a duplicate after a lost acknowledgement have been exercised only against a recording transport.
-- The laptop-off run has not been done, where the laptop is shut and the VM has to notice a failure and alert a phone on its own. [DEMO.md](DEMO.md#laptop-off-test) has the procedure.
+- The laptop-off run passed on 20 December 2026: with the laptop shut down, the VM sent an alert and a recovery message and the phone received both ([record](VERIFICATION.md#laptop-off-run-20-december-2026)). It was a single run, and the job that went quiet was a demo sender on the VM itself.
 - Sentinel was deployed to one VM on 16 December 2026 and checked that day. It has not been observed over days. A rollback has been applied only in a scratch directory.
 - Uptime figures in the screenshots come from a run of a few minutes. They are not a measure of availability over time.
 - No independent security review, load test, endurance test or production memory measurement exists.
@@ -46,4 +46,4 @@
 
 ## Next steps worth taking
 
-Do the laptop-off run, put a second independent watcher outside the VM, then ask for an independent review of the sign-in, heartbeat and egress boundaries.
+Put a second independent watcher outside the VM, then ask for an independent review of the sign-in, heartbeat and egress boundaries.
