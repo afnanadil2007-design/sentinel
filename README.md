@@ -265,7 +265,7 @@ SENTINEL_BROWSER=/usr/bin/google-chrome npm run browser   # 126 browser assertio
 
 GitHub Actions runs all three on every push. The tests use scripted probes and an injected clock, so they establish that state transitions and refusals behave as designed. They do not measure uptime or detection accuracy in the field.
 
-[docs/VERIFICATION.md](docs/VERIFICATION.md) records what was checked on a real VM on 16 December 2026: deployment and upgrade, a killed process, a reboot, a deallocation and restart, a restore of a backup made by the timer, and a missed heartbeat that sent a Telegram alert and then a recovery message. It also records a 20 December run where both messages reached the phone with the laptop shut down, and says what has not been checked.
+[docs/VERIFICATION.md](docs/VERIFICATION.md) records what was checked on a real VM on 16 December 2026: deployment and upgrade, a killed process, a reboot, a deallocation and restart, a restore of a backup made by the timer, and a missed heartbeat that sent a Telegram alert and then a recovery message. It also records a 20 December run where both messages reached the phone with the laptop shut down, and a 23 December walkthrough in which the owner stopped a job's heartbeat, got the alert on a phone, approved the acknowledgement by hand, restored the heartbeat and got the recovery message. It says what has not been checked too.
 
 ## Engineering decisions and trade-offs
 
@@ -290,7 +290,7 @@ GitHub Actions runs all three on every push. The tests use scripted probes and a
 - Telegram is the only alert channel, with no escalation if nobody reads it.
 - Sign-in has no second factor.
 - While the dashboard waits for a response it ignores other clicks. Over a slow tunnel a click may need repeating.
-- It has been run for hours on a real VM, not months. There has been no load test and no independent security review.
+- It has run on one VM for about a week, not months, and nobody has measured its uptime. There has been no load test and no independent security review.
 
 The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 

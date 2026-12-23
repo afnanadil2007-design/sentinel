@@ -1,5 +1,26 @@
 # Verification ledger
 
+## Owner acceptance walkthrough: 23 December 2026
+
+Passed. The owner drove the deployed VM by hand, signed in with their own operator account, and received both Telegram messages on their iPhone. The times below are from the VM's audit log and notification outbox.
+
+| Step | UTC | IST |
+|---|---|---|
+| Demo monitor resumed, heartbeats sent | 10:01:50 | 15:31:50 |
+| Heartbeats stopped; incident opened by the scheduler | 10:04:50 | 15:34:50 |
+| ALERT accepted by Telegram, attempt 1 | 10:04:51 | 15:34:51 |
+| Response assembled | 10:06:12 | 15:36:12 |
+| Exact action, arguments and evidence reviewed; approved and executed | 10:06:49 | 15:36:49 |
+| Heartbeat restored; incident resolved | 10:07:20 | 15:37:20 |
+| RECOVERED accepted by Telegram, attempt 1 | 10:07:21 | 15:37:21 |
+| Demo monitor paused | 10:08:41 | 15:38:41 |
+
+The action was `incident.acknowledge`. The audit log has one approval and one execution for the incident, and the approval is marked used. The incident moved to `acknowledged`, which the dashboard labels "Investigating". Acknowledging repaired and restarted nothing: the incident resolved only when a valid heartbeat arrived again.
+
+An earlier run the same day, from 08:48 to 09:00 UTC, went through the same steps with the same outcome.
+
+This covers one heartbeat monitor whose sender ran on the VM. A replay of a used approval was not attempted by hand; the automated tests and the 16 December acceptance run cover it.
+
 ## Laptop-off run: 20 December 2026
 
 Passed. `sudo sentinel-demo laptop-off` ([procedure](DEMO.md#laptop-off-test)) ran on the VM with the administering laptop shut down. The run sends heartbeats for the demo monitor from the VM itself, goes quiet for 15 minutes and then sends again.
@@ -38,7 +59,7 @@ The server on the VM is revision `0323721`. Later commits add the Azure power sc
 | SSH forwarding | Local forwarding only. A remote forward is refused |
 | Laptop-off run | Not done that day. Its command was started on the VM, kept sending with no SSH session open and was cancelled before it could alert. Pausing the VM, above, is a different test. The run [passed on 20 December](#laptop-off-run-20-december-2026) |
 
-What Sentinel can verify about a notification is that Telegram accepted it. Whether it reached a phone is for the owner to confirm. During this acceptance the incident was not acknowledged by hand. Approval, single use and a refused replay were exercised on the VM in the earlier acceptance run below, with a test account.
+What Sentinel can verify about a notification is that Telegram accepted it. Whether it reached a phone is for the owner to confirm. During this acceptance the incident was not acknowledged by hand; the owner [did that on 23 December](#owner-acceptance-walkthrough-23-december-2026). Approval, single use and a refused replay were exercised on the VM in the earlier acceptance run below, with a test account.
 
 Configuring the bot found a third defect that only deployment could have. Node gives each resolved address 250 ms to accept a connection before it tries the next. Connecting to Telegram from this region took about 280 ms, and the VM has no IPv6 route, so every send failed and a healthy HTTP target looked down. Fixed in `0323721`, with tests, including for the empty error message the failure had been recorded with. [Hosted checks passed](https://github.com/afnanadil2007-design/sentinel/actions/runs/49796923038).
 

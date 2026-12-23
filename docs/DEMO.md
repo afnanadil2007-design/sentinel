@@ -56,7 +56,7 @@ ssh -t <vm> sudo sentinel-demo beat
 
 **Do:** Incidents → open the incident. Read the evidence. Choose Assemble response, then Review response. Pause on the dialog, then choose Approve and execute. Open the incident's audit history.
 
-**Expect:** the incident changes to Acknowledged, and the audit shows one approval and one execution under your name.
+**Expect:** the incident changes to `acknowledged` (the dashboard shows "Investigating"), and the audit shows one approval and one execution under your name.
 
 **Say:** the approval is bound to this action, these arguments, this evidence and my account. It works once and expires in five minutes. Acknowledging records that a person has it. It fixes nothing.
 
