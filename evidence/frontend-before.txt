@@ -3,7 +3,7 @@ node:internal/modules/run_main:123
     ^
 
 AssertionError [ERR_ASSERTION]: Historical frontend fails readable prose, discoverable mobile queue, and stale-review requirements
-    at file:///home/afnan/Downloads/Growth+Jarvis/sentinel/scripts/browser-baseline.mjs:34:10 {
+    at file:///path/to/sentinel/scripts/browser-baseline.mjs:34:10 {
   generatedMessage: false,
   code: 'ERR_ASSERTION',
   actual: false,

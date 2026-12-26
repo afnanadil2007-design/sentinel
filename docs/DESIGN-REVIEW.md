@@ -1,6 +1,6 @@
 # Correction-pass design review
 
-Method: dual-agent (A: `/root/release_design_a`; B: `/root/release_design_b`).
+Method: two AI review agents working independently, called A and B below.
 Frontend-design supplied the art direction: preserve the evidence-first technical
 folio, Plex typography, quiet status colors and evidence/decision adjacency.
 Impeccable Operate guidance supplied critique and craft checks. No new visual

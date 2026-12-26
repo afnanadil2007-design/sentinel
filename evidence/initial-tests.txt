@@ -32,7 +32,7 @@ not ok 4 - API rejects malformed and oversized JSON; static traversal and rebind
   ---
   duration_ms: 772.568066
   type: 'test'
-  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/api.test.js:44:1'
+  location: '/path/to/sentinel/build/test/api.test.js:44:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -45,7 +45,7 @@ not ok 4 - API rejects malformed and oversized JSON; static traversal and rebind
   actual: 200
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/api.test.js:49:12)
+    TestContext.<anonymous> (file:///path/to/sentinel/build/test/api.test.js:49:12)
     process.processTicksAndRejections (node:internal/process/task_queues:103:5)
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -69,7 +69,7 @@ not ok 7 - sample monitors cannot starve configured durable checks
   ---
   duration_ms: 1064.305764
   type: 'test'
-  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/monitoring.test.js:32:1'
+  location: '/path/to/sentinel/build/test/monitoring.test.js:32:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -82,7 +82,7 @@ not ok 7 - sample monitors cannot starve configured durable checks
   actual: 0
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/monitoring.test.js:36:12)
+    TestContext.<anonymous> (file:///path/to/sentinel/build/test/monitoring.test.js:36:12)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     Test.processPendingSubtests (node:internal/test_runner/test:744:18)

@@ -14,7 +14,7 @@ All settings are environment variables. There is no `.env` loader. Under systemd
 |---|---|---|
 | `SENTINEL_MODE` | `local` | `local` or `cloud`. |
 | `SENTINEL_HOST`, `SENTINEL_PORT` | `127.0.0.1`, `4317` | Dashboard listener. Port 1024 to 65535. Loopback or a specific private address. Wildcard and public addresses are refused. |
-| `SENTINEL_DB` | `data/sentinel.db` | Database path. Absolute in cloud mode. Never use a JARVIS or Growth Engine database. |
+| `SENTINEL_DB` | `data/sentinel.db` | Database path. Absolute in cloud mode. |
 | `SENTINEL_CONFIG` | none | Optional file of monitors. No file means no file monitors. |
 | `SENTINEL_ALLOWED_HOSTS` | any public host | Comma-separated host names or `*.suffix` patterns that monitors may target. |
 | `SENTINEL_ALLOWED_PORTS` | `80,443,8080,8443` | Ports that UI-created monitors may target. File monitors may use any port but still obey the host list. |

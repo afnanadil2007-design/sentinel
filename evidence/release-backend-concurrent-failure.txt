@@ -116,12 +116,12 @@ not ok 17 - HTTP transport pins a supplied checked address, returns failure stat
   ---
   duration_ms: 1342.015368
   type: 'test'
-  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/monitoring.test.js:83:1'
+  location: '/path/to/sentinel/build/test/monitoring.test.js:83:1'
   failureType: 'testCodeFailure'
   error: 'Check timed out.'
   code: 'ERR_TEST_FAILURE'
   stack: |-
-    Timeout._onTimeout (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/src/network.js:69:52)
+    Timeout._onTimeout (file:///path/to/sentinel/build/src/network.js:69:52)
     listOnTimeout (node:internal/timers:585:17)
     process.processTimers (node:internal/timers:521:7)
   ...

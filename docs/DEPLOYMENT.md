@@ -206,10 +206,6 @@ Use a static public IP if you intend to do this. A dynamic address can change on
 
 To remove everything Sentinel created, delete the one resource group with `az group delete --name sentinel-rg`. That deletes the VM and its disk, so copy any backup you want first. Run it yourself after checking `az resource list --resource-group sentinel-rg`.
 
-## Older services
-
-The older JARVIS and Growth Engine services were stopped or disabled, not deleted. Their source, history, volumes and backups are untouched, and the owner's private notes list the exact commands that re-enable each one. Nothing from them runs on the Sentinel VM.
-
 ## Known gaps
 
 The unit file is hardened (`systemd-analyze security` scores it 1.3 OK offline), but `MemoryDenyWriteExecute` is off because V8 needs executable memory for its JIT. SQLite on a single VM disk is not highly available. There is one VM, one disk and one process, and an Azure outage is an outage of Sentinel. A monitor running on the machine it watches cannot report that the machine is gone. Watching Sentinel from a second place would cover that, and it is not built.

@@ -7,8 +7,8 @@ node:internal/modules/run_main:123
     ^
 
 AssertionError [ERR_ASSERTION]: Keyboard focus is visible at effective 720px
-    at check (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/scripts/browser.mjs:17:39)
-    at file:///home/afnan/Downloads/Growth+Jarvis/sentinel/scripts/browser.mjs:91:5 {
+    at check (file:///path/to/sentinel/scripts/browser.mjs:17:39)
+    at file:///path/to/sentinel/scripts/browser.mjs:91:5 {
   generatedMessage: false,
   code: 'ERR_ASSERTION',
   actual: false,

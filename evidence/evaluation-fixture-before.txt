@@ -18,7 +18,7 @@ not ok 3 - missing tool names and malformed numeric fixtures fail instead of ear
   ---
   duration_ms: 7.416393
   type: 'test'
-  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/evaluation.test.js:31:1'
+  location: '/path/to/sentinel/build/test/evaluation.test.js:31:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -31,7 +31,7 @@ not ok 3 - missing tool names and malformed numeric fixtures fail instead of ear
   actual: true
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/evaluation.test.js:37:12)
+    TestContext.<anonymous> (file:///path/to/sentinel/build/test/evaluation.test.js:37:12)
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...

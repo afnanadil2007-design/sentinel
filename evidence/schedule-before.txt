@@ -6,7 +6,7 @@ not ok 1 - new target gets its own immediate schedule and an old worker cannot r
   ---
   duration_ms: 20.516075
   type: 'test'
-  location: '/home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:172:1'
+  location: '/path/to/sentinel/build/test/release.test.js:172:1'
   failureType: 'testCodeFailure'
   error: 'Target B must be scheduled independently of target A’s in-flight lease'
   code: 'ERR_ASSERTION'
@@ -14,7 +14,7 @@ not ok 1 - new target gets its own immediate schedule and an old worker cannot r
   expected: true
   operator: '=='
   stack: |-
-    TestContext.<anonymous> (file:///home/afnan/Downloads/Growth+Jarvis/sentinel/build/test/release.test.js:177:12)
+    TestContext.<anonymous> (file:///path/to/sentinel/build/test/release.test.js:177:12)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     Test.start (node:internal/test_runner/test:944:17)
