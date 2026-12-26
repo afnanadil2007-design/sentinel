@@ -21,6 +21,8 @@ AI coding assistants were used during development. The running service contains 
 
 ## Licences
 
-The IBM Plex fonts are under the SIL Open Font License 1.1, included as [`web/fonts/OFL.txt`](../web/fonts/OFL.txt). Development packages keep their own licences. Sentinel has no runtime dependencies.
+Sentinel's own code and documentation are under the [MIT License](../LICENSE).
 
-No licence has been chosen for Sentinel's own code yet, so the default copyright rules apply to it.
+The IBM Plex fonts in `web/fonts/` are not covered by it. They stay under the SIL Open Font License 1.1, included as [`web/fonts/OFL.txt`](../web/fonts/OFL.txt). Keep that file with the fonts if you redistribute them.
+
+Development packages (TypeScript, Playwright and the Node.js types) are installed from npm under their own licences and are not part of this repository. Sentinel has no runtime dependencies.

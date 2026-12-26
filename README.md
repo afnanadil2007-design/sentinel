@@ -308,3 +308,7 @@ A demo video has not been published yet. [docs/DEMO.md](docs/DEMO.md) is the scr
 ## Further reading
 
 [Architecture](docs/ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md) · [Known limits](docs/LIMITATIONS.md) · [Verification ledger](docs/VERIFICATION.md) · [Evidence policy](docs/EVIDENCE-POLICY.md) · [Evaluation](docs/EVALUATION.md) · [Demo script](docs/DEMO.md) · [Design rationale](DESIGN.md) · [Attribution](docs/ATTRIBUTION.md) · [Research](docs/RESEARCH.md)
+
+## Licence
+
+Sentinel is released under the [MIT License](LICENSE). The bundled IBM Plex fonts keep their own licence, the [SIL Open Font License 1.1](web/fonts/OFL.txt). [Attribution](docs/ATTRIBUTION.md) lists everything that was reused.
