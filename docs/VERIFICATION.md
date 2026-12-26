@@ -121,7 +121,7 @@ The scripted browser suites use an injected clock, a scripted probe and a record
 | Gate | State | Evidence and limits |
 |---|---|---|
 | G0 Scope integrity | Pass | All work in the Sentinel repository (`main`, base `70eafad`, remote `afnanadil2007-design/sentinel`, private). No command targeted RegDelta or Kosh and every command used an explicit Sentinel path. This is established by how the commands were scoped. Those projects were not read to prove it. The owner databases in `data/` were not opened, and their modification times predate this session. |
-| G1 Legacy and Azure | Partial, owner action | Local: eight JARVIS Compose containers stopped with restart disabled, volumes and image kept. Cloud: four routines disabled and seven scheduled workflows of the private Growth Engine repository disabled, nothing deleted, rollback commands kept in the owner's private notes. Azure: unverified. The CLI showed a cached subscription that returned `SubscriptionNotFound`, so credit, expiry, cost, any existing VM and its power state are unknown. |
+| G1 Azure | Partial, owner action | Azure: unverified. The CLI showed a cached subscription that returned `SubscriptionNotFound`, so credit, expiry, cost, any existing VM and its power state are unknown. |
 | G2 Core regression | Pass | The original 64 backend tests, 24 scenarios and 64 browser assertions all still run and pass, inside the larger totals. Intentional changes: health now reports schema 3, Overview is now the landing view in both modes, "Configured observation" became "Live observation", and the browser script clicks the Incidents tab. |
 | G3 Monitor management and Overview | Pass | Create, edit, pause, resume, archive and take over, with ownership rules, persistence, empty and unknown semantics, viewer refusal. Tests in `test/monitors.test.ts`, `test/overview.test.ts`, `scripts/browser-live.mjs`. Screenshots in `evidence/`. |
 | G4 Heartbeats | Pass for VM-local transport | Real route, authenticated senders, miss, recovery, replay, rotation, revocation and restart persistence, tested and also observed in a real run (incident opened at 14:45:00 IST after a deliberate stop, closed on the next signal). Transport was loopback on one machine. Private off-host and public HTTPS were not tested. |
@@ -141,7 +141,6 @@ The Azure subscription, credit and cost. Deployment to a VM and its reboot behav
 
 ## Earlier closeout: 25 October 2026
 
-The private repository exists at [afnanadil2007-design/sentinel](https://github.com/afnanadil2007-design/sentinel).
 The first hosted run at `e9c1988` passed backend/evaluation but failed the browser
 focus check. `dd3c848` corrected the harness refresh timing race without changing
 application behavior; [run 39582754932 passed](https://github.com/afnanadil2007-design/sentinel/actions/runs/39582754932).
@@ -263,11 +262,6 @@ remain unverified. Hosted CI was unverified at this historical point; see curren
 
 ## Preservation, archive and handoff
 
-Original statuses were rechecked unchanged: JARVIS `production` remains ahead of
-its cached origin by one, with its existing untracked `&1`, `.claude/settings.json`
-and `.npmrc.backup`; Growth Engine `main` retains its two modified cleantext files
-and untracked founder manual. All prior Sentinel commits remain ancestors. Source
-repositories, existing ignored DBs, `.env` values and original logs were untouched.
 Only Sentinel files changed. Owned Sentinel loopback review servers were stopped
 cleanly, preserving their databases; no daemon, deployment or remote was created.
 
@@ -276,8 +270,7 @@ exports tracked HEAD only, and checks ZIP names and every file's bytes against G
 It excludes `.git`, dependencies, build output, database/WAL, credentials and local
 signing material. The only allowed private key is the deliberately public TLS
 fixture, documented beside it. Pattern scanning is bounded, not universal proof
-that every possible secret is absent. The earlier user-reported unsafe ZIP must
-not be published and was not reused or certified safe.
+that every possible secret is absent.
 
 At the end of this historical local pass there was no configured remote or
 authorized push. The private repository and hosted runs were created later.

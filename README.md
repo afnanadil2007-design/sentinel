@@ -153,7 +153,7 @@ Setup is a bot token, your chat id and two lines in the service's settings file.
 You need Node 22.23.2 (see `.nvmrc`). This starts the sample workspace, which uses synthetic data, makes no outbound requests and needs no accounts or credentials.
 
 ```bash
-git clone <this-repository> sentinel
+git clone https://github.com/afnanadil2007-design/sentinel.git
 cd sentinel
 nvm use
 npm ci --ignore-scripts --no-audit --no-fund
