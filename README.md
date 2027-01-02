@@ -303,7 +303,7 @@ The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 | ![The same monitor after the job reported again, with the failure kept in its history](evidence/real-recovered.png) | ![A heartbeat monitor's detail page with its schedule and recent signals](evidence/real-detail.png) |
 | Recovery, with the failure kept in history | A heartbeat monitor |
 
-A demo video has not been published yet. [docs/DEMO.md](docs/DEMO.md) is the script for it, and also works as a ten-minute tour if you want to run it yourself.
+[Watch the walkthrough on Google Drive](https://drive.google.com/file/d/169nk83FbcUkHOUk_Lamr_ag9fDF-q5z7/view) (about 6 minutes), or follow [docs/DEMO.md](docs/DEMO.md) as a ten-minute tour if you want to run it yourself. There is also a [Sentinel case study](https://afnanadil.framer.website/work/sentinel) in [my portfolio](https://afnanadil.framer.website/).
 
 ## Further reading
 
